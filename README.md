@@ -1,7 +1,7 @@
 # DATA SENTINEL
 
 # Descripción general:
-Escribiendo...
+Este módulo simula un flujo completo de análisis forense digital: adquisición de evidencia simulada, verificación de integridad y generación de timeline con resumen automatizado. Las tareas se ejecutan en entornos controlados, promoviendo buenas prácticas de trazabilidad, automatización y documentación ética.
 
 # Intergrantes y roles de equipo:
 *  1.	Diego Martinez @'(diegomtz-ry06)': Orquestador y Scripting PowerShell
