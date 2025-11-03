@@ -4,17 +4,17 @@ DATA SENTINEL
 # Descripción general del proyecto:
 Este módulo simula un flujo completo de análisis forense digital: adquisición de evidencia simulada, verificación de integridad y generación de timeline con resumen automatizado. Las tareas se ejecutan en entornos controlados, promoviendo buenas prácticas de trazabilidad, automatización y documentación ética.
 
-## Tareas propuestas:
+# Tareas propuestas:
  # Tarea 1
- # Título: Adquisición Simulada de Artefactos
- # Propósito: Crear una herramienta que copie evidencia simulada (archivos de prueba) desde una ubicación controlada a una carpeta segura, registrando su metadata básica. Esto simula la fase de adquisición inicial en un proceso forense.
- # Rol o área relacionada: DFIR (Digital Forensics and Incident Response)
- # Entradas esperadas: Archivos simulados (.txt, .docx, .csv), rutas de origen y destino
- # Salidas esperadas: Carpeta con artefactos adquiridos, log en .json con nombre, ruta, timestamp y hash SHA256
- # Descripción del procedimiento: Se desarrollará un script en Python y PowerShell que recorra una carpeta de origen, copie los archivos a una carpeta segura y registre los metadatos relevantes. Se incluirá validación de existencia, timestamp de adquisición y cálculo de hash.
- # Complejidad técnica: Automatización de adquisición, scripting multiplataforma, hashing, registro estructurado
- # Controles éticos: Archivos simulados sin datos reales; ejecución en sandbox
- # Dependencias: Python, PowerShell, hashlib, os, shutil
+ Título: Adquisición Simulada de Artefactos
+ Propósito: Crear una herramienta que copie evidencia simulada (archivos de prueba) desde una ubicación controlada a una carpeta segura, registrando su metadata básica. Esto simula la fase de adquisición inicial en un proceso forense.
+ Rol o área relacionada: DFIR (Digital Forensics and Incident Response)
+ Entradas esperadas: Archivos simulados (.txt, .docx, .csv), rutas de origen y destino
+ Salidas esperadas: Carpeta con artefactos adquiridos, log en .json con nombre, ruta, timestamp y hash SHA256
+ Descripción del procedimiento: Se desarrollará un script en Python y PowerShell que recorra una carpeta de origen, copie los archivos a una carpeta segura y registre los metadatos relevantes. Se incluirá validación de existencia, timestamp de adquisición y cálculo de hash.
+ Complejidad técnica: Automatización de adquisición, scripting multiplataforma, hashing, registro estructurado
+ Controles éticos: Archivos simulados sin datos reales; ejecución en sandbox
+ Dependencias: Python, PowerShell, hashlib, os, shutil
 
 # Tarea 2
  Título: Extracción de Metadatos y Verificación de Integridad
