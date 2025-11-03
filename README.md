@@ -57,5 +57,5 @@ El equipo se compromete a documentar cualquier riesgo ético y aplicar medidas d
 README.md    # Descripción básica del proyecto 
 
 # Evidencia de colaboración inicial
-- Commits 
-- Issues
+- Commits (Diego-Tarea1, Daniel-Tarea2 y Eduardo-Tarea3)
+- Issues  (reuniones periodicas)
