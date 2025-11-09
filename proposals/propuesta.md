@@ -55,7 +55,7 @@
 * **Controles éticos**: Se enviarán a la IA solo resúmenes estadísticos o metadatos no sensibles. Las claves API se gestionarán vía variables de entorno.
 * **Dependencias**: Python 3.x, `python-dateutil`, `requests` (o librería de IA), `json`, `csv`.
 
-## Estructura inicial del repositorio (ejemplo)
+## Estructura inicial del repositorio
 ```plaintext
 /
 ├── /docs/ # Documentación y entregables MD
