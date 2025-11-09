@@ -1,0 +1,3 @@
+Archivo temporal
+
+Carpeta para Scripts auxiliares de Powershell/Bash
