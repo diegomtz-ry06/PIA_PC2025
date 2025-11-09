@@ -33,5 +33,5 @@ Este MVP (Producto Mínimo Viable) implementa la Tarea 1 de nuestra propuesta de
 - **Eduardo Tamez** ayudó a implementar el sistema de `logging` en formato `.jsonl` y reestructuró la documentación de este entregable.
 
 ## Observaciones
-- La Tarea 1 está funcional. 
+- La Tarea 1 es funcional. 
 - El siguiente paso (Tarea 2) será leer este `manifest.csv` y los artefactos para verificarlos con `hashlib` y extraer sus metadatos.
