@@ -9,7 +9,7 @@ El proyecto simulará la **adquisición** de artefactos digitales de un sistema 
 
 ## Estado del Proyecto
 
-**Fase Actual:** 1er Entregable - Propuesta Técnica Inicial.
+**Fase Actual:** 2do Entregable - MVP Funcional Parcial (Tarea 1 Completada).
 
 ## Intergrantes y roles de equipo:
 
