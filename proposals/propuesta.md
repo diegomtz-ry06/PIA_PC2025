@@ -56,7 +56,7 @@
 * **Dependencias**: Python 3.x, `python-dateutil`, `requests` (o librería de IA), `json`, `csv`.
 
 ## Estructura inicial del repositorio (ejemplo)
-´´´plaintext
+```plaintext
 /
 ├── /docs/ # Documentación y entregables MD
 ├── /examples/ # Evidencia de ejecución, logs de salida
@@ -69,7 +69,7 @@
 │ └── /reporting/ # Tarea 3
 ├── .gitignore
 └── README.md
-´´´
+```
 
 ## Asignación de roles del equipo 
 | Integrante | Rol o responsabilidad |
