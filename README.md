@@ -27,7 +27,7 @@ El proyecto simulará la **adquisición** de artefactos digitales de un sistema 
 /prompts     # Plantillas y configuraciones iniciales 
 README.md    # Descripción básica del proyecto 
 
-/
+
 ├── /docs/ # Documentación y entregables MD
 ├── /examples/ # Evidencia de ejecución, logs de salida
 ├── /proposals/ # Propuesta técnica
@@ -42,13 +42,13 @@ README.md    # Descripción básica del proyecto
 
 ---
 
-## 📜 Declaración Ética y Legal
+## Declaración Ética y Legal
 
 Este proyecto se desarrollará exclusivamente con datos sintéticos o simulados. No se utilizarán datos reales, credenciales privadas ni información sensible. Todos los experimentos se ejecutarán en entornos controlados (Máquinas Virtuales o directorios aislados). El equipo se compromete a documentar cualquier riesgo ético y aplicar medidas de mitigación adecuadas, siguiendo las buenas prácticas de la industria de ciberseguridad.
 
 ---
 
-## 🔗 Enlaces a Entregables
+## Enlaces a Entregables
 
 * **1er Entregable:** [Propuesta Técnica](/proposals/propuesta.md)
 * **2do Entregable:** [MVP Funcional (TBD)](/docs/entregable_2.md)
