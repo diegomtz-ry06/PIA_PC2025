@@ -12,13 +12,15 @@ El proyecto simulará la **adquisición** de artefactos digitales de un sistema 
 **Fase Actual:** 1er Entregable - Propuesta Técnica Inicial.
 
 ## Intergrantes y roles de equipo:
-```
-**[Diego Martinez] (@diegomtz-ry06)** | **Orquestador y Scripting PowerShell:** Desarrollo del script de adquisición (`.ps1`), integración `subprocess`, gestión del repositorio y estructura base.
 
-**[Daniel Diaz] (@DanDV-Hub)** | **Analista de Datos y Verificación:** Desarrollo del script de análisis (`analyze_metadata.py`), implementación de `hashlib`, e integración de librerías de extracción (`ExifRead`, `PyPDF2`, `python-docx`).
+| Integrante | Rol o responsabilidad |
+| :--- | :--- |
+|**[Diego Martinez] (@diegomtz-ry06)** | **Orquestador y Scripting PowerShell:** Desarrollo del script de adquisición (`.ps1`), integración `subprocess`, gestión del repositorio y estructura base.|
 
-**[Eduardo Tamez] (@LaloT39)** | **Constructor de Timeline y Reportes (IA):** Desarrollo del script de timeline (`build_timeline.py`), normalización de timestamps (con `dateutil`), integración con API de IA y generación de reportes (`.csv`, `.md`).
-```
+|**[Daniel Diaz] (@DanDV-Hub)** | **Analista de Datos y Verificación:** Desarrollo del script de análisis (`analyze_metadata.py`), implementación de `hashlib`, e integración de librerías de extracción (`ExifRead`, `PyPDF2`, `python-docx`).|
+
+|**[Eduardo Tamez] (@LaloT39)** | **Constructor de Timeline y Reportes (IA):** Desarrollo del script de timeline (`build_timeline.py`), normalización de timestamps (con `dateutil`), integración con API de IA y generación de reportes (`.csv`, `.md`).|
+
 
 ---
 
