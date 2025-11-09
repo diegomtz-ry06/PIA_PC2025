@@ -74,9 +74,9 @@
 ## Asignación de roles del equipo 
 | Integrante | Rol o responsabilidad |
 | :--- | :--- |
-| **Diego Martinez** | **Orquestador y Scripting PowerShell:** Tarea 1 (Python+PS), Estructura Repo, Git Master. |
-| **Daniel Diaz** | **Analista de Datos y Verificación:** Tarea 2 (Verificación hash, Extracción metadatos). |
-| **Eduardo Tamez** | **Constructor de Timeline y Reportes (IA):** Tarea 3 (Timeline, Integración IA), Documentación. |
+| **Diego Martinez (@diegomtz-ry06)** | **Orquestador y Scripting PowerShell:** Tarea 1 (Python+PS), Estructura Repo, Git Master. |
+| **Daniel Diaz (@DanDV-Hub)** | **Analista de Datos y Verificación:** Tarea 2 (Verificación hash, Extracción metadatos). |
+| **Eduardo Tamez (@LaloT39)** | **Constructor de Timeline y Reportes (IA):** Tarea 3 (Timeline, Integración IA), Documentación. |
 > Los roles están sujetos a cambios
 
 ## Declaración ética y legal
