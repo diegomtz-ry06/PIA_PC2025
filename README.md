@@ -15,9 +15,9 @@ El proyecto simulará la **adquisición** de artefactos digitales de un sistema 
 
 | Integrante | Rol o responsabilidad |
 | :--- | :--- |
-|**Diego Martinez (@diegomtz-ry06)** | **Orquestador y Scripting PowerShell:** Desarrollo del script de adquisición (`.ps1`), integración `subprocess`, gestión del repositorio y estructura base.|
-|**Daniel Diaz (@DanDV-Hub)** | **Analista de Datos y Verificación:** Desarrollo del script de análisis (`analyze_metadata.py`), implementación de `hashlib`, e integración de librerías de extracción (`ExifRead`, `PyPDF2`, `python-docx`).|
-|**Eduardo Tamez (@LaloT39)** | **Constructor de Timeline y Reportes (IA):** Desarrollo del script de timeline (`build_timeline.py`), normalización de timestamps (con `dateutil`), integración con API de IA y generación de reportes (`.csv`, `.md`).|
+|**Diego Martinez [@diegomtz-ry06](https://github.com/diegomtz-ry06)** | **Orquestador y Scripting PowerShell:** Desarrollo del script de adquisición (`.ps1`), integración `subprocess`, gestión del repositorio y estructura base.|
+|**Daniel Diaz [@DanDV-Hub](https://github.com/DanDV-Hub)** | **Analista de Datos y Verificación:** Desarrollo del script de análisis (`analyze_metadata.py`), implementación de `hashlib`, e integración de librerías de extracción (`ExifRead`, `PyPDF2`, `python-docx`).|
+|**Eduardo Tamez [@LaloT39](https://github.com/LaloT39)** | **Constructor de Timeline y Reportes (IA):** Desarrollo del script de timeline (`build_timeline.py`), normalización de timestamps (con `dateutil`), integración con API de IA y generación de reportes (`.csv`, `.md`).|
 
 
 ---
@@ -30,13 +30,13 @@ El proyecto simulará la **adquisición** de artefactos digitales de un sistema 
 ├── /examples/ # Evidencia de ejecución, logs de salida
 ├── /proposals/ # Propuesta técnica
 │ └── propuesta.md
-├── /scripts/ # Scripts auxiliares (PowerShell, Bash)
+├── /scripts/ # Scripts auxiliares
 ├── /src/ # Código fuente Python
 │ ├── /acquisition/ # Tarea 1
 │ ├── /analysis/ # Tarea 2
 │ └── /reporting/ # Tarea 3
 ├── .gitignore
-└── README.md # Descripción básica del proyecto
+└── README.md
 ```
 
 ---
@@ -50,7 +50,7 @@ Este proyecto se desarrollará exclusivamente con datos sintéticos o simulados.
 ## Enlaces a Entregables
 
 * **1er Entregable:** [Propuesta Técnica](/proposals/propuesta.md)
-* **2do Entregable:** [MVP Funcional (TBD)](/docs/entregable_2.md)
+* **2do Entregable:** [MVP Funcional](/docs/entregable_2.md)
 * **3er Entregable:** [Integración Parcial y Plan de IA (TBD)](/docs/entregable_3.md)
 * **4to Entregable:** [Proyecto Casi Completo (TBD)](/docs/entregable_4.md)
 * **Entrega Final:** [Reporte Final (TBD)](/docs/reporte_final.md)
