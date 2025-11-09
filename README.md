@@ -27,7 +27,8 @@ El proyecto simulará la **adquisición** de artefactos digitales de un sistema 
 /prompts     # Plantillas y configuraciones iniciales 
 README.md    # Descripción básica del proyecto 
 
-
+```
+.
 ├── /docs/ # Documentación y entregables MD
 ├── /examples/ # Evidencia de ejecución, logs de salida
 ├── /proposals/ # Propuesta técnica
@@ -39,6 +40,7 @@ README.md    # Descripción básica del proyecto
 │ └── /reporting/ # Tarea 3
 ├── .gitignore
 └── README.md # Descripción básica del proyecto
+```
 
 ---
 
