@@ -56,7 +56,7 @@
 * **Dependencias**: Python 3.x, `python-dateutil`, `requests` (o librería de IA), `json`, `csv`.
 
 ## Estructura inicial del repositorio (ejemplo)
-´´´
+´´´plaintext
 /
 ├── /docs/ # Documentación y entregables MD
 ├── /examples/ # Evidencia de ejecución, logs de salida
@@ -79,7 +79,7 @@
 | **Eduardo Tamez** | **Constructor de Timeline y Reportes (IA):** Tarea 3 (Timeline, Integración IA), Documentación. |
 > Los roles están sujetos a cambios
 
-## Declaración ética y legal [cite: 1913-1914, 4280-4283]
+## Declaración ética y legal
 Este proyecto se desarrollará exclusivamente con datos sintéticos o simulados. No se utilizarán datos reales, credenciales privadas ni información sensible. Todos los experimentos se ejecutarán en entornos controlados. El equipo se compromete a documentar cualquier riesgo ético y aplicar medidas de mitigación adecuadas.
 
 ## Evidencia de colaboración inicial 
