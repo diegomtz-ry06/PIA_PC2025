@@ -13,25 +13,32 @@ import logging
 import json
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
+from pathlib import Path
 
-# --- Configuración del Logger JSONL ---
+# --- Configuración del Logger JSONL
 
-# Define un logger global
+# logger global
 log = logging.getLogger('dfir_acquisition')
 log.setLevel(logging.INFO)
 
-# Función simple para formatear y registrar en JSON
+# Formatear y registrar en JSON
 def log_event(level, message, extra_data=None):
     """Registra un evento en formato JSONL."""
     log_record = {
-        "timestamp": datetime.utcnow().isoformat() + 'Z',
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "level": level.upper(),
         "module": "acquisition",
         "message": message,
     }
     if extra_data:
         log_record.update(extra_data)
+
+    # Asegurar que al menos un handler exista
+    if not log.handlers:
+        # escribir por defecto a stdout si no hay handler configurado
+        print(json.dumps(log_record))
+        return
     
     # Escribe el registro JSON en una línea
     log.handlers[0].stream.write(json.dumps(log_record) + '\n')
@@ -44,59 +51,77 @@ def main():
     parser.add_argument('--destination', required=True, help='Directorio "destino" para guardar la evidencia.')
     args = parser.parse_args()
 
-    # Asegurar que el directorio de destino exista
+    src_path = str(Path(args.source).expanduser().resolve())
+    dst_path = str(Path(args.destination).expanduser().resolve())
+
     os.makedirs(args.destination, exist_ok=True)
     
-    # Configurar el FileHandler para el archivo .jsonl
     log_path = os.path.join(args.destination, 'acquisition_log.jsonl')
     fh = logging.FileHandler(log_path, encoding='utf-8')
     log.addHandler(fh)
 
     try:
-        # --- Preparar la llamada a Subprocess ---
-        log_event("info", "Iniciando proceso de adquisición.")
+        log_event("info", "Iniciando proceso de adquisicion.")
+        # Construir la ruta al script de PowerShell buscando la carpeta DATASENTINEL
+        file_path = Path(__file__).resolve()
+        repo_dir = None
+        for p in file_path.parents:
+            if p.name.lower() == "datasentinel":
+                repo_dir = p
+                break
+        # fallback: dos niveles arriba desde src si no se encuentra
+        if repo_dir is None:
+            repo_dir = file_path.parents[2] if len(file_path.parents) > 2 else file_path.parent
 
-        # Construir la ruta al script de PowerShell (asumiendo que está en /scripts)
-        # __file__ es run_acquisition.py -> /src/acquisition/
-        base_dir = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
-        script_path = os.path.join(base_dir, 'scripts', 'acquire_artifacts.ps1')
+        script_path = str(repo_dir.joinpath("scripts", "acquire_artifacts.ps1"))
 
         if not os.path.exists(script_path):
             log_event("error", "Script de PowerShell no encontrado.", {"path": script_path})
             sys.exit(1)
 
-        manifest_path = os.path.join(args.destination, 'manifest.csv')
+        manifest_path = os.path.join(dst_path, 'manifest.csv')
 
         # Comando para ejecutar PowerShell
         command = [
             'powershell.exe',
             '-ExecutionPolicy', 'Bypass',
             '-File', script_path,
-            '-SourcePath', args.source,
-            '-DestinationPath', args.destination,
+            '-SourcePath', src_path,
+            '-DestinationPath', dst_path,
             '-ManifestPath', manifest_path
         ]
 
         log_event("info", "Ejecutando script PowerShell...", {"command": " ".join(command)})
 
-        # --- Ejecutar el script ---
-        result = subprocess.run(command, capture_output=True, text=True, encoding='utf-8', shell=True)
+        # --- Ejecutar el script
+        result = subprocess.run(command, capture_output=True, text=True, encoding='utf-8', shell=True) 
 
-        # --- Registrar Resultados ---
+         # Registrar stdout/stderr
+        stdout_text = (result.stdout or "").strip()
+        stderr_text = (result.stderr or "").strip()
+
+        # --- Registrar Resultados
         if result.returncode == 0:
-            log_event("info", "Script de PowerShell completado exitosamente.", {"stdout": result.stdout.strip()})
-            print(f"Adquisición completada. Verifique {log_path} y {manifest_path}")
+            log_event("info", "Script de PowerShell completado exitosamente.", {"stdout": stdout_text})
+            print(f"Adquisicion completada. Verifique {log_path} y {manifest_path}")
         else:
-            log_event("error", "Falló la ejecución del script de PowerShell.", {"stderr": result.stderr.strip()})
+            log_event("error", "Fallo la ejecución del script de PowerShell.", {"stderr": stderr_text, "returncode": result.returncode})
             print(f"Error en la adquisición. Verifique {log_path}")
             
     except Exception as e:
         log_event("critical", "Error inesperado en el orquestador de Python.", {"exception": str(e)})
         print(f"Error crítico: {e}")
     finally:
+        # cerrar y remover handler
         if log.handlers:
-            log.handlers[0].close()
-            log.removeHandler(log.handlers[0])
+            try:
+                log.handlers[0].close()
+            except Exception:
+                pass
+            try:
+                log.removeHandler(log.handlers[0])
+            except Exception:
+                pass
 
 if __name__ == "__main__":
     main()

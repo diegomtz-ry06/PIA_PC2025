@@ -18,19 +18,19 @@ param (
 )
 
 try {
-    Write-Host "Iniciando adquisición..."
+    Write-Host "Iniciando adquisicion..."
     Write-Host "Fuente: $SourcePath"
     Write-Host "Destino: $DestinationPath"
 
-    # 1. Asegurar que el directorio de destino exista
+    # Asegurar que el directorio de destino exista
     if (-not (Test-Path $DestinationPath)) {
         New-Item -ItemType Directory -Path $DestinationPath -Force | Out-Null
     }
 
-    # 2. Definir los filtros de archivos a "adquirir"
+    # Filtros de archivos a trabajar
     $includeFilters = @("*.log", "*.jpg", "*.pdf", "*.docx")
     
-    # 3. Obtener los archivos, copiarlos y calcular sus hashes
+    # Obtener los archivos, copiarlos y calcular sus hashes
     $manifestData = Get-ChildItem -Path $SourcePath -Recurse -File -Include $includeFilters | ForEach-Object {
         $sourceFile = $_
         $destFile = Join-Path $DestinationPath $sourceFile.Name
@@ -38,7 +38,7 @@ try {
         # Copiar el archivo al directorio de evidencia
         Copy-Item -Path $sourceFile.FullName -Destination $destFile -Force
         
-        # Calcular el hash del archivo *copiado* para el manifiesto [cite: 4984-5015]
+        # Calcular el hash del archivo copiado para el manifiesto
         $hashInfo = Get-FileHash -Path $destFile -Algorithm SHA256
         
         Write-Host "Adquirido: $($sourceFile.Name) | Hash: $($hashInfo.Hash)"
@@ -50,13 +50,13 @@ try {
         }
     }
 
-    # 4. Exportar el manifiesto a CSV
+    # Exportar el manifiesto a CSV
     $manifestData | Export-Csv -Path $ManifestPath -NoTypeInformation -Encoding UTF8
     
-    Write-Host "Adquisición completada. Manifiesto guardado en: $ManifestPath"
+    Write-Host "Adquisicion completada. Manifiesto guardado en: $ManifestPath"
     exit 0
 }
 catch {
-    Write-Error "Error durante la adquisición: $($_.Exception.Message)"
+    Write-Error "Error durante la adquisicion: $($_.Exception.Message)"
     exit 1
 }
