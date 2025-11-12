@@ -36,28 +36,30 @@ def log_event(level, message, extra_data=None):
     
     log.handlers[0].stream.write(json.dumps(log_record) + '\n')
 
+# ...existing code...
 def run_task(command_list, task_name):
     """Función genérica para ejecutar una tarea como subprocess."""
     log_event("info", f"Iniciando {task_name}...")
     try:
-        command_str = " ".join(command_list)
-        log_event("info", "Ejecutando comando", {"command": command_str})
+        result = subprocess.run(
+            command_list,
+            capture_output=True,
+            text=True,
+            encoding='utf-8',  # Intenta UTF-8 primero
+            errors='replace'   # Reemplaza caracteres inválidos en lugar de fallar
+        )
         
-        result = subprocess.run(command_str, capture_output=True, text=True, encoding='utf-8', shell=True)
-        
-        stdout_text = (result.stdout or "").strip()
-        stderr_text = (result.stderr or "").strip()
-
         if result.returncode == 0:
-            log_event("info", f"{task_name} completada exitosamente.", {"stdout": stdout_text})
+            log_event("info", f"{task_name} completada exitosamente.", {"stdout": result.stdout[:500]})
             return True
         else:
-            log_event("error", f"{task_name} falló.", {"stderr": stderr_text, "returncode": result.returncode})
+            stderr_safe = (result.stderr or "").replace('\ufffd', '?')
+            log_event("error", f"Falló {task_name}.", {"stderr": stderr_safe, "returncode": result.returncode})
             return False
-            
     except Exception as e:
-        log_event("critical", f"Error crítico al ejecutar {task_name}.", {"exception": str(e)})
+        log_event("critical", f"Error ejecutando {task_name}.", {"exception": str(e)})
         return False
+# ...existing code...
 
 def main():
     parser = argparse.ArgumentParser(description='Pipeline Principal DFIR')
