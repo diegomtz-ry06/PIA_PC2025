@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "tarea": "Generar Resumen Ejecutivo DFIR",
+  "template": "Eres un analista forense digital senior preparando un resumen ejecutivo para un caso.\nBasándote estrictamente en los siguientes hallazgos, genera una breve narrativa cronológica en formato Markdown.\nNo inventes información que no esté presente. Enfócate en 'cuándo' ocurrieron los eventos clave y 'qué' artefactos están involucrados.\n\nHALLAZGOS:\n{datos_resumidos}\n\nRESUMEN EJECUTIVO:",
+  "instrucciones": "El placeholder {datos_resumidos} será reemplazado dinámicamente por el script de Python con un resumen de los archivos .json y .csv."
+}
