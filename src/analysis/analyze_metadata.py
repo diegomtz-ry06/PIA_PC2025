@@ -3,7 +3,7 @@
 # Este script:
 # 1. Lee el 'manifest.csv' de una carpeta de caso.
 # 2. Verifica el hash SHA256 de cada archivo contra el manifiesto.
-# 3. Extrae metadatos (Autor, Fechas, GPS) usando librerías forenses.
+# 3. Extrae metadatos (Autor, Fechas, GPS).
 # 4. Guarda los hallazgos en 'metadata_findings.json'.
 # 5. Registra su propia actividad en 'analysis_log.jsonl'.
 # -----------------------------------------------------------------------------
@@ -23,7 +23,7 @@ import exifread
 from PyPDF2 import PdfReader
 from docx import Document
 
-# --- Configuración del Logger JSONL (similar al de Tarea 1) ---
+# --- Configuración del Logger JSONL
 log = logging.getLogger('dfir_analysis')
 log.setLevel(logging.INFO)
 
@@ -43,7 +43,7 @@ def log_event(level, message, extra_data=None):
     
     log.handlers[0].stream.write(json.dumps(log_record) + '\n')
 
-# --- Funciones de Extracción ---
+# --- Funciones de Extracción
 
 def verify_hash(filepath, expected_hash):
     """Calcula el SHA256 de un archivo y lo compara con el esperado."""
@@ -128,7 +128,6 @@ def load_manifest(manifest_path):
         reader = csv.DictReader(fh)
         raw_fieldnames = reader.fieldnames or []
 
-        # Construir mapeo de encabezados originales -> nombres canónicos
         mapping = {}
         for fn in raw_fieldnames:
             clean = fn.strip().strip('"').lstrip('\ufeff').strip()
@@ -147,7 +146,7 @@ def load_manifest(manifest_path):
             for orig_key, val in raw.items():
                 canonical = mapping.get(orig_key, orig_key.strip().strip('"').lstrip('\ufeff').strip())
                 normalized[canonical] = (val or '').strip().strip('"')
-            # Validación mínima: se requiere al menos nombre de archivo y hash
+            # Validación se requiere al menos nombre de archivo y hash
             if not normalized.get('FileName') or not normalized.get('SHA256Hash'):
                 # Mantener el mensaje de advertencia para filas realmente inválidas
                 log_event("warning", "Fila de manifiesto inválida.", {"row": raw})
