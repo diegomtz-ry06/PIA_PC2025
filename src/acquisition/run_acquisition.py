@@ -37,11 +37,11 @@ def log_event(level, message, extra_data=None):
     # Asegurar que al menos un handler exista
     if not log.handlers:
         # escribir por defecto a stdout si no hay handler configurado
-        print(json.dumps(log_record))
+        print(json.dumps(log_record, ensure_ascii=False)) # FIX: ensure_ascii
         return
     
     # Escribe el registro JSON en una línea
-    log.handlers[0].stream.write(json.dumps(log_record) + '\n')
+    log.handlers[0].stream.write(json.dumps(log_record, ensure_ascii=False) + '\n')
 
 # -----------------------------------------------------------------------------
 

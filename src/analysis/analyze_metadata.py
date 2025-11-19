@@ -8,6 +8,10 @@
 # 5. Registra su propia actividad en 'analysis_log.jsonl'.
 # -----------------------------------------------------------------------------
 
+# -----------------------------------------------------------------------------
+# Tarea 2: Verificación de Integridad y Extracción de Metadatos (CORREGIDO)
+# -----------------------------------------------------------------------------
+
 import argparse
 import logging
 import json
@@ -38,15 +42,14 @@ def log_event(level, message, extra_data=None):
         log_record.update(extra_data)
     
     if not log.handlers:
-        print(json.dumps(log_record))
+        print(json.dumps(log_record, ensure_ascii=False)) # FIX: ensure_ascii
         return
     
-    log.handlers[0].stream.write(json.dumps(log_record) + '\n')
-
-# --- Funciones de Extracción
+    # FIX: ensure_ascii=False para evitar caracteres unicode escapados (\u00e1)
+    log.handlers[0].stream.write(json.dumps(log_record, ensure_ascii=False) + '\n')
 
 def verify_hash(filepath, expected_hash):
-    """Calcula el SHA256 de un archivo y lo compara con el esperado."""
+    """Calcula el SHA256 de un archivo y lo compara con el esperado, ignorando mayúsculas/minúsculas."""
     try:
         sha256_hash = hashlib.sha256()
         with open(filepath, "rb") as f:
@@ -54,7 +57,9 @@ def verify_hash(filepath, expected_hash):
                 sha256_hash.update(byte_block)
         
         found_hash = sha256_hash.hexdigest()
-        if found_hash == expected_hash:
+        
+        # FIX: Estandarizar a minúsculas para comparación Case-Insensitive (ignorar mayúsculas/minúsculas)
+        if found_hash.lower() == expected_hash.lower():
             return True, found_hash
         else:
             return False, found_hash
@@ -91,8 +96,10 @@ def extract_pdf_meta(filepath):
         if info.creator:
             metadata['creator_tool'] = info.creator
         if info.creation_date:
+            # PyPDF2 devuelve un objeto de fecha/hora, lo convertimos a ISO
             metadata['timestamp_created'] = info.creation_date.isoformat()
         if info.modification_date:
+            # PyPDF2 devuelve un objeto de fecha/hora, lo convertimos a ISO
             metadata['timestamp_modified'] = info.modification_date.isoformat()
     except Exception as e:
         metadata['error'] = str(e)
@@ -109,52 +116,18 @@ def extract_docx_meta(filepath):
         if props.last_modified_by:
             metadata['last_modified_by'] = props.last_modified_by
         if props.created:
+            # docx devuelve un objeto datetime, lo convertimos a ISO
             metadata['timestamp_created'] = props.created.isoformat()
         if props.modified:
+            # docx devuelve un objeto datetime, lo convertimos a ISO
             metadata['timestamp_modified'] = props.modified.isoformat()
     except Exception as e:
         metadata['error'] = str(e)
     return metadata
 
-
-
-def load_manifest(manifest_path):
-    """
-    Carga y normaliza el manifest.csv tolerando BOM, comillas en encabezados y nombres alternativos.
-    Retorna lista de filas normalizadas con claves 'FileName' y 'SHA256Hash' cuando estén presentes.
-    """
-    rows = []
-    with open(manifest_path, newline='', encoding='utf-8-sig') as fh:
-        reader = csv.DictReader(fh)
-        raw_fieldnames = reader.fieldnames or []
-
-        mapping = {}
-        for fn in raw_fieldnames:
-            clean = fn.strip().strip('"').lstrip('\ufeff').strip()
-            lower = clean.lower()
-            if lower in ('filename', 'file', 'file_name'):
-                canonical = 'FileName'
-            elif lower in ('sha256hash', 'sha256', 'hash'):
-                canonical = 'SHA256Hash'
-            else:
-                canonical = clean or fn
-            mapping[fn] = canonical
-
-        # Normalizar filas
-        for raw in reader:
-            normalized = {}
-            for orig_key, val in raw.items():
-                canonical = mapping.get(orig_key, orig_key.strip().strip('"').lstrip('\ufeff').strip())
-                normalized[canonical] = (val or '').strip().strip('"')
-            # Validación se requiere al menos nombre de archivo y hash
-            if not normalized.get('FileName') or not normalized.get('SHA256Hash'):
-                # Mantener el mensaje de advertencia para filas realmente inválidas
-                log_event("warning", "Fila de manifiesto inválida.", {"row": raw})
-                continue
-            rows.append(normalized)
-    return rows
-
-# --- Función Principal
+# ---------------------------------------------------------------------
+# --- Función Principal (APLICACIÓN DEL FIX)
+# ---------------------------------------------------------------------
 
 def main():
     parser = argparse.ArgumentParser(description='Análisis de Metadatos y Verificación DFIR')
@@ -171,64 +144,96 @@ def main():
     log.addHandler(fh)
 
     findings = []
+    rows_to_process = []
 
     try:
         log_event("info", "Iniciando proceso de análisis y verificación.")
         
         if not manifest_path.exists():
-            log_event("critical", "No se encontró manifest.csv. No se puede continuar.", {"path": str(manifest_path)})
+            log_event("critical", "No se encontro manifest.csv. No se puede continuar.", {"path": str(manifest_path)})
             sys.exit(1)
 
-        with open(manifest_path, 'r', encoding='utf-8') as f:
+        # FIX: Lectura robusta del manifiesto de PowerShell
+        # 1. Usar 'utf-8-sig' para manejar el Byte Order Mark (BOM).
+        # 2. Limpiar los fieldnames de comillas dobles y espacios.
+        with open(manifest_path, 'r', encoding='utf-8-sig') as f:
             reader = csv.DictReader(f)
-            for row in reader:
-                filename = row.get('FileName')
-                expected_hash = row.get('SHA256Hash')
-                if not filename or not expected_hash:
-                    log_event("warning", "Fila de manifiesto inválida.", {"row": row})
-                    continue
-                 
-                filepath = case_path / filename
-                if not filepath.exists():
-                    log_event("error", "Archivo del manifiesto no encontrado en la carpeta del caso.", {"file": filename})
-                    continue   
-
-
-                # 1. Verificar Integridad
-                is_valid, found_hash = verify_hash(filepath, expected_hash)
-                log_extra = {"file": filename, "expected_hash": expected_hash, "found_hash": found_hash}
+            
+            if reader.fieldnames:
+                original_fieldnames = reader.fieldnames
                 
-                if is_valid:
-                    log_event("info", "Verificación de hash exitosa.", log_extra)
-                else:
-                    log_event("warning", "¡FALLA DE INTEGRIDAD DE HASH!", log_extra)
-
-                # 2. Extraer Metadatos
-                file_meta = {"filename": filename, "hash_verified": is_valid}
-                ext = filepath.suffix.lower()
-
-                if ext == '.jpg' or ext == '.jpeg':
-                    file_meta['metadata'] = extract_exif(filepath)
-                elif ext == '.pdf':
-                    file_meta['metadata'] = extract_pdf_meta(filepath)
-                elif ext == '.docx':
-                    file_meta['metadata'] = extract_docx_meta(filepath)
-                elif ext == '.log':
-                    file_meta['metadata'] = {"type": "log_file", "note": "Análisis de contenido se realizará en Tarea 3."}
-                else:
-                    file_meta['metadata'] = {"type": "unknown"}
+                # Lista de fieldnames limpios
+                cleaned_fieldnames = [name.strip().strip('"').strip() for name in original_fieldnames]
                 
-                findings.append(file_meta)
+                # Procesar las filas y normalizar las claves
+                for row in reader:
+                    normalized_row = {}
+                    has_data = True
+                    
+                    for i, original_key in enumerate(original_fieldnames):
+                        cleaned_key = cleaned_fieldnames[i]
+                        # El valor se obtiene de la fila original y se limpia de espacios/comillas
+                        value = (row.get(original_key) or '').strip().strip('"') 
+                        normalized_row[cleaned_key] = value
+
+                    # Verificación: Asegurar que los campos clave no estén vacíos
+                    if normalized_row.get('FileName') and normalized_row.get('SHA256Hash'):
+                        rows_to_process.append(normalized_row)
+                    else:
+                        log_event("warning", "Fila de manifiesto invalida (Faltan datos clave).", 
+                                  {"row_data": normalized_row})
+            else:
+                log_event("warning", "El manifiesto CSV parece estar vacío o malformado (sin cabeceras).", {})
+
+
+        # Iterar sobre las filas ya procesadas y normalizadas
+        for row in rows_to_process:
+            filename = row.get('FileName')
+            expected_hash = row.get('SHA256Hash')
+            
+            # --- Lógica de Análisis ---
+            
+            filepath = case_path / filename
+            if not filepath.exists():
+                log_event("error", "Archivo del manifiesto no encontrado en la carpeta del caso.", {"file": filename})
+                continue   
+
+
+            # 1. Verificar Integridad
+            is_valid, found_hash = verify_hash(filepath, expected_hash)
+            log_extra = {"file": filename, "expected_hash": expected_hash, "found_hash": found_hash}
+            
+            if is_valid:
+                log_event("info", "Verificación de hash exitosa.", log_extra)
+            else:
+                log_event("warning", "¡FALLA DE INTEGRIDAD DE HASH!", log_extra)
+
+            # 2. Extraer Metadatos
+            file_meta = {"filename": filename, "hash_verified": is_valid}
+            ext = filepath.suffix.lower()
+
+            if ext == '.jpg' or ext == '.jpeg':
+                file_meta['metadata'] = extract_exif(filepath)
+            elif ext == '.pdf':
+                file_meta['metadata'] = extract_pdf_meta(filepath)
+            elif ext == '.docx':
+                file_meta['metadata'] = extract_docx_meta(filepath)
+            elif ext == '.log':
+                file_meta['metadata'] = {"type": "log_file", "note": "Análisis de contenido se realizará en Tarea 3."}
+            else:
+                file_meta['metadata'] = {"type": "unknown"}
+            
+            findings.append(file_meta)
 
         # 3. Guardar Hallazgos
         with open(findings_path, 'w', encoding='utf-8') as f:
             json.dump(findings, f, indent=4)
         
-        log_event("info", "Análisis completado. Hallazgos guardados.", {"output_file": str(findings_path)})
-        print(f"Análisis completado. Ver {findings_path} y {log_path}")
+        log_event("info", "Analisis completado. Hallazgos guardados.", {"output_file": str(findings_path)})
+        print(f"Analisis completado. Ver {findings_path} y {log_path}")
 
     except Exception as e:
-        log_event("critical", "Error inesperado en el orquestador de análisis.", {"exception": str(e)})
+        log_event("critical", "Error inesperado en el orquestador de analisis.", {"exception": str(e)})
         print(f"Error crítico: {e}")
     finally:
         # Cerrar el handler

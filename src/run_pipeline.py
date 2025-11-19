@@ -31,10 +31,10 @@ def log_event(level, message, extra_data=None):
         log_record.update(extra_data)
     
     if not log.handlers:
-        print(json.dumps(log_record))
+        print(json.dumps(log_record, ensure_ascii=False)) # FIX: ensure_ascii
         return
     
-    log.handlers[0].stream.write(json.dumps(log_record) + '\n')
+    log.handlers[0].stream.write(json.dumps(log_record, ensure_ascii=False) + '\n')
 
 # ...existing code...
 def run_task(command_list, task_name):

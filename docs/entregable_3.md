@@ -9,7 +9,8 @@ Se ha logrado la integración funcional de las primeras dos tareas del pipeline 
 * **Tarea 2**: Verificación de Integridad y Extracción de Metadatos (Implementada en este Entregable)
 
 **Descripción de la Integración:**
-Se creó un nuevo orquestador principal (`/src/run_pipeline.py`). Este script llama primero al script de la Tarea 1 (`/src/acquisition/run_acquisition.py`) usando `subprocess`. Una vez que Tarea 1 finaliza exitosamente (creando la carpeta de evidencia y el `manifest.csv`), el orquestador principal llama al script de la Tarea 2 (`/src/analysis/analyze_metadata.py`), pasando como argumento la ruta a la evidencia que la Tarea 1 acaba de generar. Esto establece un flujo técnico claro donde la salida de una tarea es la entrada de la siguiente.
+Se creó el orquestador principal (`/src/run_pipeline.py`) que encadena la Tarea 1 y la Tarea 2. La salida de la Tarea 1 (el directorio de evidencia y el `manifest.csv`) se utiliza como entrada directa para la Tarea 2 (`/src/analysis/analyze_metadata.py`), demostrando la conectividad del flujo de datos.
+
 
 ## Uso de Dos Lenguajes de Programación
 Este requisito se cumple mediante la ejecución de la Tarea 1, la cual es orquestada por Python pero ejecuta un módulo funcional central en PowerShell.
@@ -33,11 +34,16 @@ Se ha creado una plantilla inicial para el prompt que se utilizará para consult
 * **Campos incluidos**: `version`, `tarea`, `template`, `instrucciones`.
 
 ## Evidencia Reproducible
-* **Logs estructurados**: El pipeline ahora genera múltiples logs JSONL por módulo (ej. `pipeline_log.jsonl`, `acquisition_log.jsonl`, `analysis_log.jsonl`). Se encuentran en la carpeta del caso (ej. `/examples/caso_002/`).
-* **Ejemplos de ejecución**: La carpeta del caso (ej. `/examples/caso_002/`) contiene las salidas integradas de Tarea 1 (manifiesto, artefactos copiados) y Tarea 2 (`metadata_findings.json`).
+* **Logs estructurados**: El pipeline ahora genera logs JSONL limpios y correctos, verificados en los casos 003 (falla de integridad) y 002 (éxito total).
+* **Ejemplos de ejecución**: Las carpetas del caso (`/examples/caso_003/` y `/examples/caso_002/`) contienen salidas que demuestran tanto la ruta de éxito (hash_verified: true) como el escenario de falla (`hash_verified: false`), validando la lógica central del proyecto.
+
 
 ## Colaboración
 * (Describir brevemente quién hizo qué para este entregable, similar al entregable 2).
+- **Diego Martinez** se encargó de la implementación del script (`run_pipeline.py`), (`run_acquisition.py`), y la lógica de (`analyze_metadata.py`) en Python.
+- **Daniel Diaz** colaboró en la elaboracion del plan de IA y el README del entregable 3.
+- **Eduardo Tamez** ayudó a organizar la structura de los scripts y asegurandose de implementar correctamente el script (`analyze_metadata.py`).
+
 
 ## Observaciones
 La integración T1 -> T2 es funcional. El siguiente paso (Entregable 4) será implementar la Tarea 3 (Construcción de Timeline y Reporte IA), completando así el flujo de datos desde la adquisición hasta el reporte final.
