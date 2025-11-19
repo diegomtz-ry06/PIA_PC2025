@@ -28,16 +28,29 @@ El proyecto simulará la **adquisición** de artefactos digitales de un sistema 
 ```plaintext
 /
 ├── /docs/ # Documentación y entregables MD
+│ ├── entregable_2.md
+│ ├── entregable_3.md
+│ ├── ai_plan.md
+│ └── ...
 ├── /examples/ # Evidencia de ejecución, logs de salida
-├── /proposals/ # Propuesta técnica
+│ └── /caso_001/
+│ └── /caso_002/
+│ ├── /caso_003/
+├── /proposals/ # Propuesta técnica inicial
 │ └── propuesta.md
-├── /scripts/ # Scripts auxiliares
-├── /src/ # Código fuente Python
+├── /prompts/ # Plantillas de prompts para IA
+│ └── prompt_v1.json
+├── /scripts/ # Scripts de shell
+│ └── acquire_artifacts.ps1
+├── /src/ # Código fuente principal de Python
 │ ├── /acquisition/ # Tarea 1
+│ │ └── run_acquisition.py
 │ ├── /analysis/ # Tarea 2
-│ └── /reporting/ # Tarea 3
+│ │ └── analyze_metadata.py
+│ ├── /reporting/ # Tarea 3 (Pendiente)
+│ └── run_pipeline.py 
 ├── .gitignore
-└── README.md
+└── README.md # Este archivo
 ```
 
 ---
