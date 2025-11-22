@@ -1,6 +1,0 @@
-timestamp_utc,timestamp_type,event_type,details,source
-2025-09-11T14:46:00+00:00,timestamp_created,file_event,,DFMR_MS_CHALLENGE_Evaluación del módulo.docx
-2025-09-11T22:11:00+00:00,timestamp_modified,file_event,,DFMR_MS_CHALLENGE_Evaluación del módulo.docx
-2025-10-18T00:00:21+00:00,timestamp_modified,file_event,,AL_Participacion_por_Equipo.pdf
-NO_TIMESTAMP,none,log_file,Análisis de contenido se realizará en Tarea 3.,Hola.log
-NO_TIMESTAMP,none,file_event,Sin timestamp,MetaTrust_Logo.jpg

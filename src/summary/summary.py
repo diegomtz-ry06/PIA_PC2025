@@ -196,7 +196,7 @@ def request_ai_summary(text_content):
 # ------------------------------------------------------------
 def save_markdown(text,summary):
     with open(summary, "w", encoding="utf-8") as f:
-        return f.read()
+        return f.write(text)
 
 # ------------------------------------------------------------
 # MAIN
@@ -230,8 +230,8 @@ def main():
     timelinetxt = timeline_to_text(timeline_file)
 
     print("Solicitando resumen ejecutivo a IA...")
-    #summary = request_ai_summary(timelinetxt) --> Descomentar cuando este realmente listo todo lo demas
     summary = "hola"
+    #summary = request_ai_summary(timelinetxt) --> Descomentar cuando este realmente listo todo lo demas
     #print(f"Guardando resumen en {summary_file}...")
     save_markdown(summary,summary_file)
 
