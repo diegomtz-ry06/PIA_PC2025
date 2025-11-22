@@ -10,6 +10,7 @@ Se ha logrado la integración funcional de las tres primeras tareas del pipeline
 ## Descripción de la Integración: El orquestador principal (/src/run_pipeline.py) ahora encadena las tres tareas.
 * **La salida de la Tarea 1** (directorio de evidencia y manifest.csv) se utiliza como entrada para la Tarea 2 (/src/analysis/analyze_metadata.py).
 * **La salida de la Tarea 2** (metadata_findings.json) y el timeline.csv se utilizan como entrada para la Tarea 3 (/src/reporting/report_ai.py).
+
 El resultado final es un informe ejecutivo en Markdown (executive_summary.md), que traduce los hallazgos técnicos en un reporte claro y entendible para audiencias no técnicas.
 
 ### Uso de dos idiomas de programación
