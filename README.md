@@ -52,7 +52,7 @@ El proyecto simulará la **adquisición** de artefactos digitales de un sistema 
 │ ├── /timeline/ # Tarea 3a
 │ │ └── timeline.py
 │ ├── /reporting/ # Tarea 3b
-│ │ └── reporting.py
+│ │ └── report_ai.py
 │ └── run_pipeline.py 
 ├── .gitignore
 └── README.md # Este archivo
