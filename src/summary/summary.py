@@ -1,0 +1,192 @@
+import json
+import csv
+import os
+from datetime import datetime
+from dateutil import parser, tz
+import requests
+import openai
+
+# ------------------------------------------------------------
+# CONFIGURACIÓN
+# ------------------------------------------------------------
+
+INPUT_FILE = "metadata_findings.json"
+TIMELINE_FILE = "timeline.csv"
+SUMMARY_FILE = "executive_summary.md"
+
+# Cargar API Key desde variable de entorno (buena práctica ética)
+API_KEY = os.getenv("AI_API_KEY")  
+
+AI_ENDPOINT = "https://api.openai.com/v1/chat/completions"   # o el endpoint que uses
+
+# ------------------------------------------------------------
+# Función: Normalizar timestamp a UTC
+# ------------------------------------------------------------
+def normalize_to_utc(ts_string):
+    try:
+        dt = parser.parse(ts_string)
+        return dt.astimezone(tz.UTC)
+    except Exception:
+        return None
+
+# ------------------------------------------------------------
+# Función: Cargar metadata
+# ------------------------------------------------------------
+def load_metadata():
+    with open(INPUT_FILE, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+#-----------------------------------------------------------
+# Funcion: Extraer timestamp
+#------------------------------------------------------------
+def extract_timestamp(metadata):
+    """
+    Busca cualquier campo timestamp dentro de metadata.
+    """
+    if not metadata:
+        return None
+
+    # Lista de posibles llaves
+    possible_keys = [
+        "timestamp_modified",
+        "timestamp_created",
+        "timestamp_accessed",
+        "timestamp",
+        "time",
+        "date"
+    ]
+
+    for key in possible_keys:
+        if key in metadata:
+            return normalize_to_utc(metadata[key])
+
+    return None
+# ------------------------------------------------------------
+# Función: Construir timeline
+# ------------------------------------------------------------
+def build_timeline(records):
+    timeline = []
+
+    for item in records:
+        metadata = item.get("metadata", {})
+        ts_utc = extract_timestamp(metadata)
+
+        # Si no tiene timestamp, lo agregamos igual pero con marca especial
+        if ts_utc is None:
+            timeline.append({
+                "timestamp_utc": "NO_TIMESTAMP",
+                "event_type": metadata.get("type", "file_event"),
+                "details": metadata.get("note", "Sin timestamp"),
+                "source": item.get("filename", "unknown")
+            })
+            continue
+
+        # Si tiene timestamp normal
+        timeline.append({
+            "timestamp_utc": ts_utc,
+            "event_type": metadata.get("type", "file_event"),
+            "details": metadata.get("note", ""),
+            "source": item.get("filename", "unknown")
+        })
+
+    # Ordenar: los NO_TIMESTAMP van arriba
+    def sort_key(x):
+        return (x["timestamp_utc"] == "NO_TIMESTAMP", 
+                x["timestamp_utc"] if x["timestamp_utc"] != "NO_TIMESTAMP" else datetime.min)
+
+    timeline.sort(key=sort_key)
+
+    return timeline
+
+# ------------------------------------------------------------
+# Función: Guardar timeline en CSV
+# ------------------------------------------------------------
+def save_csv(timeline):
+    with open(TIMELINE_FILE, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["timestamp_utc", "event_type", "details", "source"])
+
+        for row in timeline:
+            writer.writerow([
+                row["timestamp_utc"].isoformat(),
+                row["event_type"],
+                row["details"],
+                row["source"]
+            ])
+
+# ------------------------------------------------------------
+# Función: Resumen estadístico
+# ------------------------------------------------------------
+def generate_statistics(timeline):
+    stats = {
+        "total_events": len(timeline),
+        "by_type": {}
+    }
+
+    for item in timeline:
+        et = item["event_type"]
+        stats["by_type"][et] = stats["by_type"].get(et, 0) + 1
+
+    return stats
+
+# ------------------------------------------------------------
+# Función: Pedir resumen a la IA (sin metadatos sensibles)
+# ------------------------------------------------------------
+def request_ai_summary(stats):
+    api_key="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"
+
+   # Crear prompt para enviar a ChatGPT
+    prompt = f"""
+        Soy un analista de ciberseguridad, estoy analizando los metadatos de algunos archivos. \n
+        Genera un resumen ejecutivo con la siguiente información que recolecte de los metadatos:\n {json.dumps(stats, indent=2)}\n
+        No incluyas información sensible. \n
+        No incluyas mas texto, solo necesito el resumen.
+        """
+
+    client = openai.OpenAI(api_key=api_key)
+
+# Mostrar respuesta
+    try:
+        respuesta = client.chat.completions.create(
+        model="gpt-3.5-turbo",
+        messages=[
+            {"role": "user", "content": prompt}
+            ]
+        )
+        return respuesta.choices[0].message.content
+    except Exception as e:
+        return f"Error al solicitar resumen a IA: {e}"
+
+# ------------------------------------------------------------
+# Guardar resumen en archivo MD
+# ------------------------------------------------------------
+def save_markdown(text):
+    with open(SUMMARY_FILE, "w", encoding="utf-8") as f:
+        f.write(text)
+
+# ------------------------------------------------------------
+# MAIN
+# ------------------------------------------------------------
+def main():
+    print("Cargando metadata...")
+    records = load_metadata()
+
+    print("Construyendo línea de tiempo...")
+    timeline = build_timeline(records)
+
+    print(f"Guardando timeline en {TIMELINE_FILE}...")
+    save_csv(timeline)
+
+    print("Generando estadísticas...")
+    stats = generate_statistics(timeline)
+
+    print("Solicitando resumen ejecutivo a IA...")
+    summary = request_ai_summary(stats)
+
+    print(f"Guardando resumen en {SUMMARY_FILE}...")
+    save_markdown(summary)
+
+    print("Tarea 3 completada.")
+
+if __name__ == "__main__":
+    main()

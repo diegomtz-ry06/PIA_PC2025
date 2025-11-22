@@ -36,7 +36,7 @@ def log_event(level, message, extra_data=None):
     
     log.handlers[0].stream.write(json.dumps(log_record, ensure_ascii=False) + '\n')
 
-# ...existing code...
+
 def run_task(command_list, task_name):
     """Función genérica para ejecutar una tarea como subprocess."""
     log_event("info", f"Iniciando {task_name}...")
@@ -59,7 +59,7 @@ def run_task(command_list, task_name):
     except Exception as e:
         log_event("critical", f"Error ejecutando {task_name}.", {"exception": str(e)})
         return False
-# ...existing code...
+
 
 def main():
     parser = argparse.ArgumentParser(description='Pipeline Principal DFIR')
@@ -110,6 +110,17 @@ def main():
 
         log_event("info", "Pipeline completado exitosamente.")
         print(f"Pipeline completado. Logs consolidados en: {case_path}")
+
+        # -- TAREA 3: TIMELINE
+        script_res = str(Path(__file__).parent / "summary" / "summary.py")
+        cmd_res = [
+            sys.executable,
+            script_res,
+            "--case_dir", str(evidence_dir)
+        ]
+        if not run_task(cmd_res, "Tarea 3 (TIMELINE)"):
+            log_event("critical", "La Tarea 3 fallo.")
+            sys.exit(1)
 
     except Exception as e:
         log_event("critical", "Error no manejado en el pipeline principal.", {"exception": str(e)})
