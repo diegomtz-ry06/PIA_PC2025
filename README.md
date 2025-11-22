@@ -37,6 +37,7 @@ El proyecto simulará la **adquisición** de artefactos digitales de un sistema 
 │ └── /caso_001/
 │ └── /caso_002/
 │ ├── /caso_003/
+| ├── /caso_004/
 ├── /proposals/ # Propuesta técnica inicial
 │ └── propuesta.md
 ├── /prompts/ # Plantillas de prompts para IA
@@ -48,7 +49,7 @@ El proyecto simulará la **adquisición** de artefactos digitales de un sistema 
 │ │ └── run_acquisition.py
 │ ├── /analysis/ # Tarea 2
 │ │ └── analyze_metadata.py
-│ ├── /reporting/ # Tarea 3 (Pendiente)
+│ ├── /reporting/ # Tarea 3
 │ └── run_pipeline.py 
 ├── .gitignore
 └── README.md # Este archivo
