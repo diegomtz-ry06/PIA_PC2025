@@ -115,7 +115,7 @@ def save_csv(timeline,file):
 
         for row in timeline:
             writer.writerow([
-                row["timestamp_utc"].isoformat(),
+                row["timestamp_utc"],
                 row["event_type"],
                 row["details"],
                 row["source"]
@@ -216,7 +216,7 @@ def main():
     #summary = request_ai_summary(stats) -->Descomentar cuando este realmente listo todo lo demas
     summary = "hola"
     #print(f"Guardando resumen en {summary_file}...")
-    #save_markdown(summary,summary_file)
+    save_markdown(summary,summary_file)
 
     print("Tarea 3 completada.")
 
