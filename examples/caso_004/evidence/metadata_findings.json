@@ -1,0 +1,38 @@
+[
+    {
+        "filename": "AL_Participacion_por_Equipo.pdf",
+        "hash_verified": true,
+        "metadata": {
+            "timestamp_modified": "2025-10-18T00:00:21+00:00"
+        }
+    },
+    {
+        "filename": "carniceria.jpg",
+        "hash_verified": true,
+        "metadata": {
+            "timestamp_original": "2020:07:03 16:14:31",
+            "camera_make": "samsung",
+            "camera_model": "SM-G970F",
+            "gps_latitude": "[25, 48, 374067/25000]",
+            "gps_longitude": "[100, 18, 38511/1000]"
+        }
+    },
+    {
+        "filename": "hola.log",
+        "hash_verified": true,
+        "metadata": {
+            "type": "log_file",
+            "note": "An\u00e1lisis de contenido se realizar\u00e1 en Tarea 3."
+        }
+    },
+    {
+        "filename": "Portada general.docx",
+        "hash_verified": true,
+        "metadata": {
+            "author": "Daniel Diaz Viruega",
+            "last_modified_by": "Daniel Diaz Viruega",
+            "timestamp_created": "2024-09-01T22:55:00+00:00",
+            "timestamp_modified": "2025-11-20T00:43:00+00:00"
+        }
+    }
+]
