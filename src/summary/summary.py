@@ -1,23 +1,13 @@
 import json
 import csv
-import os
+import argparse
 from datetime import datetime
 from dateutil import parser, tz
-import requests
 import openai
+from pathlib import Path
 
-# ------------------------------------------------------------
-# CONFIGURACIÓN
-# ------------------------------------------------------------
-
-INPUT_FILE = "metadata_findings.json"
-TIMELINE_FILE = "timeline.csv"
-SUMMARY_FILE = "executive_summary.md"
 
 # Cargar API Key desde variable de entorno (buena práctica ética)
-API_KEY = os.getenv("AI_API_KEY")  
-
-AI_ENDPOINT = "https://api.openai.com/v1/chat/completions"   # o el endpoint que uses
 
 # ------------------------------------------------------------
 # Función: Normalizar timestamp a UTC
@@ -32,9 +22,26 @@ def normalize_to_utc(ts_string):
 # ------------------------------------------------------------
 # Función: Cargar metadata
 # ------------------------------------------------------------
-def load_metadata():
-    with open(INPUT_FILE, "r", encoding="utf-8") as f:
+def load_metadata(findings):
+    with open(findings, "r", encoding="utf-8") as f:
         return json.load(f)
+
+#----------------------------------------------------------
+#Funcion: Cargar los jsonl
+#----------------------------------------------------------
+def load_jsonl(path, source_label):
+    records = []
+    with open(path, "r", encoding="utf-8") as f:
+        for line in f:
+            try:
+                data = json.loads(line)
+                records.append({
+                    "filename": source_label,
+                    "metadata": data
+                })
+            except:
+                continue
+    return records
 
 #-----------------------------------------------------------
 # Funcion: Extraer timestamp
@@ -101,8 +108,8 @@ def build_timeline(records):
 # ------------------------------------------------------------
 # Función: Guardar timeline en CSV
 # ------------------------------------------------------------
-def save_csv(timeline):
-    with open(TIMELINE_FILE, "w", newline="", encoding="utf-8") as f:
+def save_csv(timeline,file):
+    with open(file, "w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         writer.writerow(["timestamp_utc", "event_type", "details", "source"])
 
@@ -138,7 +145,7 @@ def request_ai_summary(stats):
    # Crear prompt para enviar a ChatGPT
     prompt = f"""
         Soy un analista de ciberseguridad, estoy analizando los metadatos de algunos archivos. \n
-        Genera un resumen ejecutivo con la siguiente información que recolecte de los metadatos:\n {json.dumps(stats, indent=2)}\n
+        Genera un resumen ejecutivo en markdown con la siguiente información que recolecte de los metadatos:\n {json.dumps(stats, indent=2)}\n
         No incluyas información sensible. \n
         No incluyas mas texto, solo necesito el resumen.
         """
@@ -160,31 +167,56 @@ def request_ai_summary(stats):
 # ------------------------------------------------------------
 # Guardar resumen en archivo MD
 # ------------------------------------------------------------
-def save_markdown(text):
-    with open(SUMMARY_FILE, "w", encoding="utf-8") as f:
+def save_markdown(text,summary):
+    with open(summary, "w", encoding="utf-8") as f:
         f.write(text)
 
 # ------------------------------------------------------------
 # MAIN
 # ------------------------------------------------------------
 def main():
+    parser = argparse.ArgumentParser(description='Análisis de Metadatos y Verificación DFIR')
+    parser.add_argument('--case_dir', required=True, help='Directorio del caso (salida de Tarea 1) que contiene el manifiesto y los artefactos.')
+    args = parser.parse_args()
+    case_path = Path(args.case_dir).expanduser().resolve()
+
+    log_path = case_path / 'analysis_log.jsonl'
+
+    metadata_findings = case_path.parent / "evidence" /"metadata_findings.json"
+    acquisition_log = case_path.parent / "evidence" /"acquisition_log.jsonl"
+    analysis_log = case_path.parent  / "evidence" /"analysis_log.jsonl"
+    pipeline_log = case_path.parent / "pipeline_log.jsonl"
+
+    timeline_file = case_path / "timeline.csv"
+    summary_file = case_path / "executive_summary.md"
+
+
     print("Cargando metadata...")
-    records = load_metadata()
+
+    records = []
+
+    # metadata principal
+    records += load_metadata(metadata_findings)
+
+    # logs del caso DFIR
+    records += load_jsonl(acquisition_log, "acquisition_log")
+    records += load_jsonl(analysis_log, "analysis_log")
+    records += load_jsonl(pipeline_log, "pipeline_log")
 
     print("Construyendo línea de tiempo...")
     timeline = build_timeline(records)
 
-    print(f"Guardando timeline en {TIMELINE_FILE}...")
-    save_csv(timeline)
+    print(f"Guardando timeline en {timeline_file}...")
+    save_csv(timeline,timeline_file)
 
     print("Generando estadísticas...")
     stats = generate_statistics(timeline)
 
     print("Solicitando resumen ejecutivo a IA...")
-    summary = request_ai_summary(stats)
-
-    print(f"Guardando resumen en {SUMMARY_FILE}...")
-    save_markdown(summary)
+    #summary = request_ai_summary(stats) -->Descomentar cuando este realmente listo todo lo demas
+    summary = "hola"
+    #print(f"Guardando resumen en {summary_file}...")
+    #save_markdown(summary,summary_file)
 
     print("Tarea 3 completada.")
 
