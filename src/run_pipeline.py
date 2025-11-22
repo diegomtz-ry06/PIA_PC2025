@@ -87,7 +87,7 @@ def main():
             sys.exit(1)
 
         # --- TAREA 3a: TIMELINE
-        script_timeline = str(Path(__file__).parent / "summary" / "summary.py")
+        script_timeline = str(Path(__file__).parent / "timeline" / "timeline.py")
         cmd_timeline = [sys.executable, script_timeline, "--case_dir", str(evidence_dir)]
         if not run_task(cmd_timeline, "Tarea 3a (Timeline)"):
             log_event("critical", "La Tarea 3a falló.")
@@ -115,3 +115,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
