@@ -49,7 +49,10 @@ El proyecto simulará la **adquisición** de artefactos digitales de un sistema 
 │ │ └── run_acquisition.py
 │ ├── /analysis/ # Tarea 2
 │ │ └── analyze_metadata.py
-│ ├── /reporting/ # Tarea 3
+│ ├── /timeline/ # Tarea 3a
+│ │ └── timeline.py
+│ ├── /reporting/ # Tarea 3b
+│ │ └── reporting.py
 │ └── run_pipeline.py 
 ├── .gitignore
 └── README.md # Este archivo
