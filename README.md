@@ -10,7 +10,8 @@ El proyecto simulará la **adquisición** de artefactos digitales de un sistema 
 ## Estado del Proyecto
 
 <!--**Fase Actual:** 2do Entregable - MVP Funcional Parcial (Tarea 1 Completada). -->
-**Fase Actual:** 3er Entregable - Integración Parcial y Plan de IA (Tareas 1 y 2 integradas).
+<!--**Fase Actual:** 3er Entregable - Integración Parcial y Plan de IA (Tareas 1 y 2 integradas). -->
+**Fase Actual:** 4to Entregable - Integracion de las 3 tareas y uso de la IA.
 
 ## Intergrantes y roles de equipo:
 
