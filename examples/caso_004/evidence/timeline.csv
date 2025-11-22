@@ -1,14 +1,6 @@
-timestamp_utc,event_type,details,source
-2025-09-11 22:11:00+00:00,file_event,,DFMR_MS_CHALLENGE_Evaluación del módulo.docx
-2025-10-18 00:00:21+00:00,file_event,,AL_Participacion_por_Equipo.pdf
-2025-11-22 01:54:29.286363+00:00,file_event,,acquisition_log
-2025-11-22 01:54:29.286681+00:00,file_event,,acquisition_log
-2025-11-22 01:54:29.842992+00:00,file_event,,acquisition_log
-2025-11-22 01:54:30.130214+00:00,file_event,,analysis_log
-2025-11-22 01:54:30.133893+00:00,file_event,,analysis_log
-2025-11-22 01:54:30.144215+00:00,file_event,,analysis_log
-2025-11-22 01:54:30.154693+00:00,file_event,,analysis_log
-2025-11-22 01:54:30.155041+00:00,file_event,,analysis_log
-2025-11-22 01:54:30.155776+00:00,file_event,,analysis_log
-NO_TIMESTAMP,log_file,Análisis de contenido se realizará en Tarea 3.,Hola.log
-NO_TIMESTAMP,file_event,Sin timestamp,MetaTrust_Logo.jpg
+timestamp_utc,timestamp_type,event_type,details,source
+2025-09-11T14:46:00+00:00,timestamp_created,file_event,,DFMR_MS_CHALLENGE_Evaluación del módulo.docx
+2025-09-11T22:11:00+00:00,timestamp_modified,file_event,,DFMR_MS_CHALLENGE_Evaluación del módulo.docx
+2025-10-18T00:00:21+00:00,timestamp_modified,file_event,,AL_Participacion_por_Equipo.pdf
+NO_TIMESTAMP,none,log_file,Análisis de contenido se realizará en Tarea 3.,Hola.log
+NO_TIMESTAMP,none,file_event,Sin timestamp,MetaTrust_Logo.jpg
