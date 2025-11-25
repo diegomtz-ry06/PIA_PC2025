@@ -71,5 +71,5 @@ Este proyecto se desarrollará exclusivamente con datos sintéticos o simulados.
 * **1er Entregable:** [Propuesta Técnica](/proposals/propuesta.md)
 * **2do Entregable:** [MVP Funcional](/docs/entregable_2.md)
 * **3er Entregable:** [Integración Parcial y Plan de IA](/docs/entregable_3.md)
-* **4to Entregable:** [Proyecto Casi Completo (TBD)](/docs/entregable_4.md)
+* **4to Entregable:** [Proyecto Casi Completo](/docs/entregable_4.md)
 * **Entrega Final:** [Reporte Final (TBD)](/docs/reporte_final.md)
