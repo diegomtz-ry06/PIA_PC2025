@@ -21,10 +21,9 @@ def log_event(level, message, extra_data=None):
         log_record.update(extra_data)
     
     if not log.handlers:
-        print(json.dumps(log_record, ensure_ascii=False)) # FIX: ensure_ascii
+        print(json.dumps(log_record, ensure_ascii=False))
         return
     
-    # FIX: ensure_ascii=False para evitar caracteres unicode escapados (\u00e1)
     log.handlers[0].stream.write(json.dumps(log_record, ensure_ascii=False) + '\n')
 
 #  Normalizar timestamp a UTC
@@ -53,6 +52,7 @@ def load_jsonl(path, source_label):
                 })
             except:
                 continue
+            
     return records
 
 #  Extraer timestamp
@@ -169,5 +169,6 @@ def main():
         log_event("info","Tarea 3a completada.")
     except Exception as e:
         log_event("error", f"No se pudo completar la Tarea 3, error:{e}")
+
 if __name__ == "__main__":
     main()
