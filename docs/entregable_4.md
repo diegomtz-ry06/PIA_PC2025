@@ -39,10 +39,15 @@ pip install -r requirements.txt
 pip install python-dotenv openai python-dateutil exifread PyPDF2 python-docx
 ```
 
+## Ejecución
+```bash
+python src/run_pipeline.py --source "ruta/a/datos" --case_dir "examples/caso_00X"
+```
+
 ## Colaboración
-* **Diego Martínez:** Implementación del orquestador (run_pipeline.py) y ajustes en analyze_metadata.py.
-* **Daniel Diaz:** Desarrollo del script report_ai.py, integración de la API de IA y documentación del entregable.
-* **Eduardo Tamez:** Organización de la estructura de scripts y validación de la salida reproducible del pipeline.
+* **Diego Martínez:** Orquestación final y pruebas de integración del pipeline completo.
+* **Daniel Diaz:** Desarrollo del módulo de Timeline y normalización de fechas.
+* **Eduardo Tamez:** Implementación del módulo de IA, configuración de seguridad (.env) y ajustes finales de documentación.
 
 ## Observaciones
 La integración T1 → T2 → T3 es ahora completamente funcional. El pipeline logra un flujo de datos reproducible desde la adquisición de evidencia, pasando por la verificación de integridad y extracción de metadatos, hasta la generación de un informe ejecutivo con IA.
