@@ -1,56 +1,43 @@
-# Entregable 4 – Integración completa con Timeline y Reporte IA
-> Este entregable forma parte del repositorio único del proyecto PIA. La propuesta técnica se encuentra en /proposals/propuesta.md.
+# Entregable 4 - Proyecto casi completo (90%)
 
-## Tareas Integradas
-Se ha logrado la integración funcional de las tres primeras tareas del pipeline de DFIR:
-* **Tarea 1**: Adquisición Simulada de Artefactos (Implementada en Entregable 2)
-* **Tarea 2**: Verificación de Integridad y Extracción de Metadatos (Implementada en Entregable 3)
-* **Tarea 3**: Construcción de Timeline y Generación de Reporte Ejecutivo con IA (Implementada en este Entregable)
+> Este entregable forma parte del repositorio único del proyecto PIA. La propuesta técnica se encuentra en [ /proposals/propuesta.md](../proposals/propuesta.md).
 
-## Descripción de la Integración: El orquestador principal (/src/run_pipeline.py) ahora encadena las tres tareas.
-* **La salida de la Tarea 1** (directorio de evidencia y manifest.csv) se utiliza como entrada para la Tarea 2 (/src/analysis/analyze_metadata.py).
-* **La salida de la Tarea 2** (metadata_findings.json) y el timeline.csv se utilizan como entrada para la Tarea 3 (/src/reporting/report_ai.py).
+## Flujo técnico consolidado
+Se ha completado el flujo técnico de extremo a extremo, integrando las 4 fases del análisis forense digital:
 
-El resultado final es un informe ejecutivo en Markdown (executive_summary.md), que traduce los hallazgos técnicos en un reporte claro y entendible para audiencias no técnicas.
+1.  **Adquisición (Tarea 1):** El script `run_acquisition.py` orquesta a PowerShell para recolectar evidencia y generar un manifiesto de integridad (`manifest.csv`) con hashes SHA256.
+2.  **Análisis (Tarea 2):** El script `analyze_metadata.py` verifica la integridad de la evidencia (detectando manipulaciones) y extrae metadatos técnicos (EXIF, autores, fechas) en `metadata_findings.json`.
+3.  **Timeline (Tarea 3a):** El script `timeline.py` normaliza todos los timestamps a UTC y genera una línea de tiempo cronológica en `timeline.csv`.
+4.  **Reporte con IA (Tarea 3b):** El script `report_ai.py` consume la línea de tiempo, carga un prompt dinámico desde JSON, consulta a la API de OpenAI y genera un resumen narrativo en `executive_summary.md`.
 
-### Uso de dos idiomas de programación
-Este requisito se mantiene:
-* **Python:** Orquestación del pipeline y análisis de metadatos.
-* **PowerShell:** Adquisición simulada de artefactos y cálculo de hashes.
+El orquestador principal (`run_pipeline.py`) ejecuta estas 4 etapas de forma secuencial y automatizada.
 
-## Forma de integración: 
-* El script run_pipeline.py (Python) invoca run_acquisition.py (Python), que a su vez ejecuta /scripts/acquire_artifacts.ps1 (PowerShell) mediante subprocess.run().
-* Posteriormente, los resultados son procesados por analyze_metadata.py (Python) y finalmente por report_ai.py (Python), que conecta con la API de IA para generar el informe ejecutivo.
+## IA integrada funcionalmente
 
-## Archivos relevantes:
-* /scripts/acquire_artifacts.ps1
-* /src/analysis/analyze_metadata.py
-* /src/reporting/report_ai.py
+* **Modelo/API utilizado:** OpenAI GPT-3.5-turbo (vía librería oficial `openai` y gestión de secretos con `python-dotenv`).
+* **Punto de integración:** Módulo de Reporte (`src/reporting/report_ai.py`).
+* **Mecanismo de Seguridad:** La API Key no se almacena en el código. Se carga dinámicamente desde un archivo `.env` local que está excluido del control de versiones (`.gitignore`).
 
-## Implementación de la IA
-La Tarea 3 se ha implementado con éxito:
-* **Propósito:** Traducir hallazgos forenses técnicos (metadata_findings.json y timeline.csv) en un informe ejecutivo en lenguaje natural (executive_summary.md).
-* **Modelo/API utilizado:** OpenAI GPT vía API REST.
-* **Archivo del plan:** /docs/ai_plan.md
-* **Prompt base:** /prompts/prompt_v1.json
-* **Script principal:** /src/reporting/report_ai.py
-
-## El script incluye:
-* Lectura de evidencia (timeline.csv, metadata_findings.json).
-* Construcción de un prompt en español con secciones definidas.
-* Llamada a la API de IA para generar el informe.
-* Manejo de logs estructurados en JSON para trazabilidad.
-* Validación para evitar llamadas innecesarias si el informe ya existe.
+**Ejemplo de entrada/salida:**
+* **Entrada (Prompt dinámico):**
+    > "Eres un analista forense... Analiza los siguientes datos: Se analizaron 15 eventos. Rango de fechas: 2025-10-01 a 2025-11-19..."
+* **Salida (Markdown generado):**
+    > "# Resumen Ejecutivo\n Durante el periodo analizado, se observó la creación de múltiples documentos PDF..."
 
 ## Evidencia reproducible
-**Logs estructurados:** El pipeline genera logs JSONL limpios y correctos, verificando tanto escenarios de éxito como de error.
-**Ejemplos de ejecución:**
-* /examples/caso_002/ → Flujo exitoso con integridad verificada y reporte generado.
-* /examples/caso_003/ → Flujo con falla de integridad, reflejada en el reporte ejecutivo.
-**Salida final reproducible:**
-* timeline.csv
-* metadata_findings.json
-* executive_summary.md
+
+* **Archivos de salida:** Disponibles en `/examples/caso_004/evidence/` y `/examples/caso_005/evidence/`. Incluye el `executive_summary.md` final generado por la IA.
+* **Logs estructurados:** Se generan logs JSONL detallados para cada etapa (`pipeline_log.jsonl`, `reporting_log.jsonl`, etc.) permitiendo una trazabilidad completa.
+* **Script principal:** [ /src/run_pipeline.py](../src/run_pipeline.py)
+
+## Documentación técnica
+
+**Instalación de dependencias:**
+```bash
+pip install -r requirements.txt
+# O manualmente:
+pip install python-dotenv openai python-dateutil exifread PyPDF2 python-docx
+```
 
 ## Colaboración
 * **Diego Martínez:** Implementación del orquestador (run_pipeline.py) y ajustes en analyze_metadata.py.
