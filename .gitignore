@@ -1,13 +1,1 @@
-Hola
-Durante el entregable 3 y comprobar los scripts funcionales debemos de ejecutar
-python src/run_pipeline.py --source "C:\datos_simulados" --case_dir ".\examples\caso_002"
-en la consola, la carpeta datos_simulados es la carpeta donde agarran los archivos a analizar y que se realizan una copia en la carpeta caso_002, se va a tomar
-los hashes y extraer su metadata, todos los casos les va a mostrar como exito.
-
-Ahora, si ejecutamos el mismo comando pero ahora que su salida sea la carpeta 003
-python src/run_pipeline.py --source "C:\datos_simulados" --case_dir ".\examples\caso_003"
-y nos dirigimos al archivo manifest.csv y modificamos algún hash almacenado, entonces ahora vamos a ejecutar
-python src/analysis/analyze_metadata.py  --case_dir ".\examples\caso_003\evidence"
-lo que va a realizar es volver a analizar la metadata, y como ahora modificamos el hash almacenado en manifest.csv
-entonces se va a encontrar una incongruencia, por lo que en los hallazgos se va a almacenar que el hash ya no está integro, es 
-decir, fue modificado.
+.env

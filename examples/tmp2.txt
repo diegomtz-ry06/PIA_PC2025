@@ -1,3 +1,0 @@
-Archivo temporal
-
-Carpeta para Evidencia de Ejecución, logs de salida

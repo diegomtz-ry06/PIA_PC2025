@@ -1,0 +1,32 @@
+[
+    {
+        "filename": "AL_Participacion_por_Equipo.pdf",
+        "hash_verified": true,
+        "metadata": {
+            "timestamp_modified": "2025-10-18T00:00:21+00:00"
+        }
+    },
+    {
+        "filename": "DFMR_MS_CHALLENGE_Evaluaci\u00f3n del m\u00f3dulo.docx",
+        "hash_verified": true,
+        "metadata": {
+            "author": "DIEGO FRANCISCO MARTINEZ REYES",
+            "last_modified_by": "DIEGO FRANCISCO MARTINEZ REYES",
+            "timestamp_created": "2025-09-11T14:46:00+00:00",
+            "timestamp_modified": "2025-09-11T22:11:00+00:00"
+        }
+    },
+    {
+        "filename": "Hola.log",
+        "hash_verified": true,
+        "metadata": {
+            "type": "log_file",
+            "note": "An\u00e1lisis de contenido se realizar\u00e1 en Tarea 3."
+        }
+    },
+    {
+        "filename": "MetaTrust_Logo.jpg",
+        "hash_verified": true,
+        "metadata": {}
+    }
+]

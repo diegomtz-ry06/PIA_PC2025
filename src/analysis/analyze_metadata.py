@@ -8,10 +8,6 @@
 # 5. Registra su propia actividad en 'analysis_log.jsonl'.
 # -----------------------------------------------------------------------------
 
-# -----------------------------------------------------------------------------
-# Tarea 2: Verificación de Integridad y Extracción de Metadatos (CORREGIDO)
-# -----------------------------------------------------------------------------
-
 import argparse
 import logging
 import json
@@ -42,10 +38,9 @@ def log_event(level, message, extra_data=None):
         log_record.update(extra_data)
     
     if not log.handlers:
-        print(json.dumps(log_record, ensure_ascii=False)) # FIX: ensure_ascii
+        print(json.dumps(log_record, ensure_ascii=False))
         return
     
-    # FIX: ensure_ascii=False para evitar caracteres unicode escapados (\u00e1)
     log.handlers[0].stream.write(json.dumps(log_record, ensure_ascii=False) + '\n')
 
 def verify_hash(filepath, expected_hash):
@@ -58,7 +53,6 @@ def verify_hash(filepath, expected_hash):
         
         found_hash = sha256_hash.hexdigest()
         
-        # FIX: Estandarizar a minúsculas para comparación Case-Insensitive (ignorar mayúsculas/minúsculas)
         if found_hash.lower() == expected_hash.lower():
             return True, found_hash
         else:
@@ -125,9 +119,7 @@ def extract_docx_meta(filepath):
         metadata['error'] = str(e)
     return metadata
 
-# ---------------------------------------------------------------------
-# --- Función Principal (APLICACIÓN DEL FIX)
-# ---------------------------------------------------------------------
+# --- Función Principal
 
 def main():
     parser = argparse.ArgumentParser(description='Análisis de Metadatos y Verificación DFIR')

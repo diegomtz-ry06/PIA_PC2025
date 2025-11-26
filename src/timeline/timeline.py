@@ -3,172 +3,178 @@ import csv
 import argparse
 from datetime import datetime, timezone
 from dateutil import parser, tz
-import openai
 from pathlib import Path
 import logging
+import sys
 
-log = logging.getLogger('eto_summary')
+# --- Configuración del Logger ---
+log = logging.getLogger('dfir_timeline')
 log.setLevel(logging.INFO)
 
 def log_event(level, message, extra_data=None):
     log_record = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "level": level.upper(),
-        "module": "analysis",
+        "module": "timeline",
         "message": message,
     }
     if extra_data:
         log_record.update(extra_data)
     
+    # Si no hay configuración de archivo (handler), imprimir en consola
     if not log.handlers:
         print(json.dumps(log_record, ensure_ascii=False))
         return
     
     log.handlers[0].stream.write(json.dumps(log_record, ensure_ascii=False) + '\n')
 
-#  Normalizar timestamp a UTC
+# --- Funciones de Utilidad ---
+
 def normalize_to_utc(ts_string):
+    """Convierte cualquier string de fecha a objeto datetime en UTC."""
     try:
+        if not ts_string: return None
         dt = parser.parse(ts_string)
+
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=tz.UTC)
         return dt.astimezone(tz.UTC)
     except Exception:
         return None
 
-#  Cargar metadata
-def load_metadata(findings):
-    with open(findings, "r", encoding="utf-8") as f:
+def load_metadata(findings_path):
+    """Carga el archivo JSON de hallazgos."""
+    if not findings_path.exists():
+        raise FileNotFoundError(f"No se encontró el archivo: {findings_path}")
+        
+    with open(findings_path, "r", encoding="utf-8") as f:
         return json.load(f)
 
-#  Cargar los jsonl
-def load_jsonl(path, source_label):
-    records = []
-    with open(path, "r", encoding="utf-8") as f:
-        for line in f:
-            try:
-                data = json.loads(line)
-                records.append({
-                    "filename": source_label,
-                    "metadata": data
-                })
-            except:
-                continue
-            
-    return records
-
-#  Extraer timestamp
 def extract_timestamp(metadata):
+    """Busca y extrae todas las fechas posibles de los metadatos."""
     if not metadata:
         return []
 
+    # Lista de prioridad de llaves de fecha
     possible_keys = [
+        "timestamp_original",
+        "timestamp_created", 
         "timestamp_modified",
-        "timestamp_created",
         "timestamp_accessed",
-        "timestamp",
-        "time",
-        "date"
+        "CreationDate",
+        "ModDate"
     ]
 
     ts_list = []
-
     for key in possible_keys:
         if key in metadata:
             ts = normalize_to_utc(metadata[key])
             if ts:
                 ts_list.append((key, ts))
-
     return ts_list
 
-#  Construir timeline
 def build_timeline(records):
+    """Crea una lista plana de eventos ordenados cronológicamente."""
     timeline = []
 
     for item in records:
+        filename = item.get("filename", "unknown")
         metadata = item.get("metadata", {})
+        
+        # Si hubo error en la extracción previa, registrarlo pero sin fecha
+        if "error" in metadata:
+            continue 
+
         ts_entries = extract_timestamp(metadata)
 
-        # Si no hay ningún timestamp
+        # Caso A: No se encontraron fechas en los metadatos
         if not ts_entries:
-            timeline.append({
-                "timestamp_utc": "NO_TIMESTAMP",
-                "timestamp_type": "none",
-                "event_type": metadata.get("type", "file_event"),
-                "details": metadata.get("note", "Sin timestamp"),
-                "source": item.get("filename", "unknown")
-            })
             continue
 
-        # Si hay uno o más timestamps
+        # Caso B: Se encontraron fechas, crear un evento por cada una
         for ts_key, ts_value in ts_entries:
             timeline.append({
                 "timestamp_utc": ts_value,
-                "timestamp_type": ts_key,
-                "event_type": metadata.get("type", "file_event"),
-                "details": metadata.get("note", ""),
-                "source": item.get("filename", "unknown")
+                "timestamp_source": ts_key, # Ej: timestamp_created
+                "event_type": "Metadata Artifact",
+                "details": f"Metadato extraído de {filename}",
+                "source_file": filename
             })
 
     # Ordenar cronológicamente
-    def sort_key(x):
-        if x["timestamp_utc"] == "NO_TIMESTAMP":
-            return (True, datetime.min)
-        return (False, x["timestamp_utc"])
-
-    timeline.sort(key=sort_key)
+    timeline.sort(key=lambda x: x["timestamp_utc"])
 
     return timeline
 
-#  Guardar timeline en CSV
-def save_csv(timeline,file):
-    with open(file, "w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
-        writer.writerow(["timestamp_utc", "timestamp_type", "event_type", "details", "source"])
+def save_csv(timeline, output_file):
+    """Guarda la línea de tiempo en CSV."""
+    if not timeline:
+        return
 
+    with open(output_file, "w", newline="", encoding="utf-8") as f:
+        # Definir columnas
+        fieldnames = ["timestamp_utc", "timestamp_source", "event_type", "details", "source_file"]
+        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        
+        writer.writeheader()
         for row in timeline:
-            ts = row["timestamp_utc"]
-            if ts == "NO_TIMESTAMP":
-                ts_out = "NO_TIMESTAMP"
-            else:
-                ts_out = ts.isoformat()
+            # Convertir objeto datetime a string ISO para el CSV
+            row_copy = row.copy()
+            row_copy["timestamp_utc"] = row["timestamp_utc"].isoformat()
+            writer.writerow(row_copy)
 
-            writer.writerow([
-                ts_out,
-                row["timestamp_type"],
-                row["event_type"],
-                row["details"],
-                row["source"]
-            ])
+# --- MAIN ---
 
-# MAIN
 def main():
-    parser = argparse.ArgumentParser(description='Análisis de Metadatos y Verificación DFIR')
-    parser.add_argument('--case_dir', required=True, help='Directorio del caso (salida de Tarea 1) que contiene el manifiesto y los artefactos.')
+    parser = argparse.ArgumentParser(description='Generador de Timeline DFIR')
+    parser.add_argument('--case_dir', required=True, help='Directorio donde se encuentran los hallazgos (evidence).')
     args = parser.parse_args()
-    case_path = Path(args.case_dir).expanduser().resolve()
-
-    metadata_findings = case_path.parent / "evidence" /"metadata_findings.json"
-    timeline_file = case_path / "timeline.csv"
-    summary_file = case_path / "executive_summary.md"
-
-    log_path = case_path / 'analysis_log.jsonl'
+    
+    # Resolver rutas
+    evidence_path = Path(args.case_dir).expanduser().resolve()
+    
+    # Archivos de entrada y salida
+    metadata_findings_path = evidence_path / "metadata_findings.json"
+    timeline_file = evidence_path / "timeline.csv"
+    
+    # Log propio para esta tarea
+    log_path = evidence_path / 'timeline_log.jsonl'
+    
+    # Configurar FileHandler
     fh = logging.FileHandler(log_path, encoding='utf-8')
     log.addHandler(fh)
 
     try:
-        # metadata principal
-        records = load_metadata(metadata_findings)
+        log_event("info", "Iniciando construcción de Timeline.", {"input": str(metadata_findings_path)})
 
-        log_event("info", "Construyendo la linea del tiempo")
+        # 1. Cargar datos
+        if not metadata_findings_path.exists():
+            log_event("critical", "No se encontró el archivo de hallazgos.", {"path": str(metadata_findings_path)})
+            sys.exit(1)
+            
+        records = load_metadata(metadata_findings_path)
+        log_event("info", f"Metadatos cargados: {len(records)} registros.")
+
+        # 2. Procesar y ordenar
         timeline = build_timeline(records)
-        if not timeline:
-            log_event("error","No se pudo generar la linea del tiempo")
         
-        log_event("info", f"Se guardo la linea de tiempo en {timeline_file}")
-        save_csv(timeline,timeline_file)
+        if not timeline:
+            log_event("warning", "No se encontraron eventos con fecha para el timeline.")
+        else:
+            log_event("info", f"Eventos procesados y ordenados: {len(timeline)}")
 
-        log_event("info","Tarea 3a completada.")
+        # 3. Guardar
+        save_csv(timeline, timeline_file)
+        log_event("info", "Timeline guardado exitosamente.", {"output": str(timeline_file)})
+        
+        print(f"Timeline generado: {timeline_file}")
+
     except Exception as e:
-        log_event("error", f"No se pudo completar la Tarea 3, error:{e}")
+        log_event("critical", "Error crítico en Tarea 3.", {"error": str(e)})
+        print(f"Error: {e}")
+    finally:
+        if log.handlers:
+            log.handlers[0].close()
 
 if __name__ == "__main__":
     main()

@@ -17,6 +17,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
+# --- Configuración del Logger ---
 log = logging.getLogger('dfir_pipeline')
 log.setLevel(logging.INFO)
 
@@ -29,90 +30,87 @@ def log_event(level, message, extra_data=None):
     }
     if extra_data:
         log_record.update(extra_data)
+    
     if not log.handlers:
         print(json.dumps(log_record, ensure_ascii=False))
         return
+    
     log.handlers[0].stream.write(json.dumps(log_record, ensure_ascii=False) + '\n')
 
 def run_task(command_list, task_name):
+    """Ejecuta una tarea y registra el resultado."""
     log_event("info", f"Iniciando {task_name}...")
     try:
-        result = subprocess.run(
-            command_list,
-            capture_output=True,
-            text=True,
-            encoding='utf-8',
-            errors='replace'
-        )
+        cmd_str = " ".join(command_list)
+        result = subprocess.run(command_list, capture_output=True, text=True, encoding='utf-8')
+        
         if result.returncode == 0:
-            log_event("info", f"{task_name} completada exitosamente.", {"stdout": result.stdout[:500]})
+            log_event("info", f"{task_name} completada.", {"stdout": result.stdout.strip()[:200]})
             return True
         else:
-            stderr_safe = (result.stderr or "").replace('\ufffd', '?')
-            log_event("error", f"Falló {task_name}.", {"stderr": stderr_safe, "returncode": result.returncode})
+            log_event("error", f"{task_name} falló.", {"stderr": result.stderr.strip()})
+            print(f"Error en {task_name}:\n{result.stderr}")
             return False
     except Exception as e:
-        log_event("critical", f"Error ejecutando {task_name}.", {"exception": str(e)})
+        log_event("critical", f"Error crítico en {task_name}.", {"exception": str(e)})
         return False
 
 def main():
-    parser = argparse.ArgumentParser(description='Pipeline Principal DFIR')
-    parser.add_argument('--source', required=True, help='Directorio "fuente" simulado.')
-    parser.add_argument('--case_dir', required=True, help='Directorio base para guardar todos los resultados del caso.')
+    parser = argparse.ArgumentParser(description='Pipeline DFIR Completo (Entregable 4)')
+    parser.add_argument('--source', required=True, help='Directorio fuente de datos simulados.')
+    parser.add_argument('--case_dir', required=True, help='Directorio de salida del caso.')
     args = parser.parse_args()
 
-    case_path = Path(args.case_dir).expanduser().resolve()
+    case_path = Path(args.case_dir).resolve()
     evidence_dir = case_path / "evidence"
     os.makedirs(evidence_dir, exist_ok=True)
 
+    # Logger
     log_path = case_path / 'pipeline_log.jsonl'
     fh = logging.FileHandler(log_path, encoding='utf-8')
     log.addHandler(fh)
 
+    src_dir = Path(__file__).resolve().parent
+    python_exe = sys.executable
+
     try:
-        log_event("info", "Iniciando pipeline de DFIR.", {"source": args.source, "case": str(case_path)})
+        log_event("info", "Iniciando Pipeline DFIR v1.0")
 
-        # --- TAREA 1: ADQUISICIÓN
-        script_acq = str(Path(__file__).parent / "acquisition" / "run_acquisition.py")
-        cmd_acq = [sys.executable, script_acq, "--source", args.source, "--destination", str(evidence_dir)]
-        if not run_task(cmd_acq, "Tarea 1 (Adquisición)"):
-            log_event("critical", "La Tarea 1 falló. Abortando pipeline.")
+        # --- 1. ADQUISICIÓN ---
+        script_acq = src_dir / "acquisition" / "run_acquisition.py"
+        if not run_task([python_exe, str(script_acq), "--source", args.source, "--destination", str(evidence_dir)], "Tarea 1: Adquisición"):
             sys.exit(1)
 
-        # --- TAREA 2: ANÁLISIS
-        script_anl = str(Path(__file__).parent / "analysis" / "analyze_metadata.py")
-        cmd_anl = [sys.executable, script_anl, "--case_dir", str(evidence_dir)]
-        if not run_task(cmd_anl, "Tarea 2 (Análisis)"):
-            log_event("critical", "La Tarea 2 falló.")
+        # --- 2. ANÁLISIS ---
+        script_anl = src_dir / "analysis" / "analyze_metadata.py"
+        if not run_task([python_exe, str(script_anl), "--case_dir", str(evidence_dir)], "Tarea 2: Análisis"):
             sys.exit(1)
 
-        # --- TAREA 3a: TIMELINE
-        script_timeline = str(Path(__file__).parent / "timeline" / "timeline.py")
-        cmd_timeline = [sys.executable, script_timeline, "--case_dir", str(evidence_dir)]
-        if not run_task(cmd_timeline, "Tarea 3a (Timeline)"):
-            log_event("critical", "La Tarea 3a falló.")
-            sys.exit(1)
+        # --- 3. TIMELINE ---
+        script_time = src_dir / "timeline" / "timeline.py"
 
-        # --- TAREA 3b: REPORTE IA
-        script_rep = str(Path(__file__).parent / "reporting" / "report_ai.py")
-        cmd_rep = [sys.executable, script_rep, "--case_dir", str(evidence_dir)]
-        if not run_task(cmd_rep, "Tarea 3b (Reporte IA)"):
-            log_event("critical", "La Tarea 3b falló.")
-            sys.exit(1)
+        if script_time.exists():
+            if not run_task([python_exe, str(script_time), "--case_dir", str(evidence_dir)], "Tarea 3a: Timeline"):
+                sys.exit(1)
+        else:
+            log_event("warning", "Script de timeline no encontrado, saltando paso.")
 
-        log_event("info", "Pipeline completado exitosamente.")
-        print(f"Pipeline completado. Revisa timeline.csv y executive_summary.md en {case_path}/evidence")
+        # --- 4. REPORTE IA ---
+        script_rep = src_dir / "reporting" / "report_ai.py"
+        if script_rep.exists():
+            if not run_task([python_exe, str(script_rep), "--case_dir", str(evidence_dir)], "Tarea 3b: Reporte IA"):
+                sys.exit(1)
+        else:
+            log_event("warning", "Script de reporte IA no encontrado, saltando paso.")
+
+        log_event("info", "Pipeline finalizado exitosamente.")
+        print(f"\nProceso completado. Revisa el reporte en: {evidence_dir / 'executive_summary.md'}")
 
     except Exception as e:
-        log_event("critical", "Error no manejado en el pipeline principal.", {"exception": str(e)})
+        log_event("critical", "Fallo general del pipeline.", {"exception": str(e)})
     finally:
         if log.handlers:
-            try:
-                log.handlers[0].close()
-                log.removeHandler(log.handlers[0])
-            except Exception:
-                pass
+            log.handlers[0].close()
 
 if __name__ == "__main__":
     main()
-
