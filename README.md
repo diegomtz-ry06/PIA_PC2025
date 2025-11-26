@@ -3,7 +3,7 @@
 ## Descripción General:
 Este repositorio contiene el Proyecto Integrador de Aprendizaje (PIA) para la materia de Programación para Ciberseguridad. El objetivo es desarrollar un conjunto de herramientas de software, utilizando **Python** y **PowerShell**, para automatizar las tareas iniciales de una investigación de Respuesta a Incidentes y Forense Digital (DFIR).
 
-El proyecto simulará la **adquisición** de artefactos digitales de un sistema (sintético), verificará su **integridad** mediante hashing, **analizará** los archivos para extraer metadatos clave (como timestamps, autores y geolocalización) y **construirá** una línea de tiempo cronológica de los eventos. Finalmente, utilizará una **API de Inteligencia Artificial (Gemini)** para generar un resumen ejecutivo de los hallazgos.
+El proyecto simulará la **adquisición** de artefactos digitales de un sistema (sintético), verificará su **integridad** mediante hashing, **analizará** los archivos para extraer metadatos clave (como timestamps, autores y geolocalización) y **construirá** una línea de tiempo cronológica de los eventos. Finalmente, utilizará una **API de Inteligencia Artificial (Chat GPT)** para generar un resumen ejecutivo de los hallazgos.
 
 ---
 
