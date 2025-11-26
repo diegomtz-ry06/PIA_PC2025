@@ -1,4 +1,4 @@
-# Entregable 4 - Proyecto casi completo (90%)
+# Entregable 4 - Proyecto casi completo (98%)
 
 > Este entregable forma parte del repositorio único del proyecto PIA. La propuesta técnica se encuentra en [ /proposals/propuesta.md](../proposals/propuesta.md).
 
