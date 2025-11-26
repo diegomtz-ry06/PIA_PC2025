@@ -50,7 +50,7 @@ El proyecto simulará la **adquisición** de artefactos digitales de un sistema 
 │ ├── entregable_3.md
 │ ├── entregable_4.md
 │ ├── ai_plan.md
-│ └── ...
+│ └── reporte_final.md
 ├── /examples/ # Evidencia de ejecución, logs de salida
 │ └── /caso_001/
 │ └── /caso_002/
@@ -74,8 +74,8 @@ El proyecto simulará la **adquisición** de artefactos digitales de un sistema 
 │ │ └── report_ai.py
 │ └── run_pipeline.py 
 ├── .gitignore
-├── requirements.txt
-└── README.md # Este archivo
+├── README.md # Este archivo
+└── requirements.txt
 ```
 
 ---
