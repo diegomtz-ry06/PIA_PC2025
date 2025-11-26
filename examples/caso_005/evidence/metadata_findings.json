@@ -7,6 +7,17 @@
         }
     },
     {
+        "filename": "carniceria.jpg",
+        "hash_verified": true,
+        "metadata": {
+            "timestamp_original": "2020:07:03 16:14:31",
+            "camera_make": "samsung",
+            "camera_model": "SM-G970F",
+            "gps_latitude": "[25, 48, 374067/25000]",
+            "gps_longitude": "[100, 18, 38511/1000]"
+        }
+    },
+    {
         "filename": "DFMR_MS_CHALLENGE_Evaluaci\u00f3n del m\u00f3dulo.docx",
         "hash_verified": true,
         "metadata": {
@@ -17,7 +28,7 @@
         }
     },
     {
-        "filename": "Hola.log",
+        "filename": "hi.log",
         "hash_verified": true,
         "metadata": {
             "type": "log_file",
@@ -25,8 +36,13 @@
         }
     },
     {
-        "filename": "MetaTrust_Logo.jpg",
+        "filename": "Portada general.docx",
         "hash_verified": true,
-        "metadata": {}
+        "metadata": {
+            "author": "Daniel Diaz Viruega",
+            "last_modified_by": "Daniel Diaz Viruega",
+            "timestamp_created": "2024-09-01T22:55:00+00:00",
+            "timestamp_modified": "2025-11-20T00:43:00+00:00"
+        }
     }
 ]
