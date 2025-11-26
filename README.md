@@ -16,7 +16,7 @@ El proyecto simulará la **adquisición** de artefactos digitales de un sistema 
 
 ---
 
-## ⚙️ Requisitos e Instalación
+## Requisitos e Instalación
 
 1.  **Python 3.8+** y **PowerShell 5+**.
 2.  Instalar dependencias:
