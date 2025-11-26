@@ -26,7 +26,7 @@ El orquestador principal (`run_pipeline.py`) ejecuta estas 4 etapas de forma sec
 
 ## Evidencia reproducible
 
-* **Archivos de salida:** Disponibles en `/examples/caso_004/evidence/` y `/examples/caso_005/evidence/`. Incluye el `executive_summary.md` final generado por la IA.
+* **Archivos de salida:** Disponibles en `/examples/caso_004/evidence/` y `/examples/caso_005/evidence/`, siendo el caso 005 una salida más estructurada y pulida. Incluye el `executive_summary.md` final generado por la IA.
 * **Logs estructurados:** Se generan logs JSONL detallados para cada etapa (`pipeline_log.jsonl`, `reporting_log.jsonl`, etc.) permitiendo una trazabilidad completa.
 * **Script principal:** [ /src/run_pipeline.py](../src/run_pipeline.py)
 
