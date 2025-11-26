@@ -1,11 +1,5 @@
 # -----------------------------------------------------------------------------
 # Tarea 2: Verificación de Integridad y Extracción de Metadatos
-# Este script:
-# 1. Lee el 'manifest.csv' de una carpeta de caso.
-# 2. Verifica el hash SHA256 de cada archivo contra el manifiesto.
-# 3. Extrae metadatos (Autor, Fechas, GPS).
-# 4. Guarda los hallazgos en 'metadata_findings.json'.
-# 5. Registra su propia actividad en 'analysis_log.jsonl'.
 # -----------------------------------------------------------------------------
 
 import argparse
@@ -90,10 +84,8 @@ def extract_pdf_meta(filepath):
         if info.creator:
             metadata['creator_tool'] = info.creator
         if info.creation_date:
-            # PyPDF2 devuelve un objeto de fecha/hora, lo convertimos a ISO
             metadata['timestamp_created'] = info.creation_date.isoformat()
         if info.modification_date:
-            # PyPDF2 devuelve un objeto de fecha/hora, lo convertimos a ISO
             metadata['timestamp_modified'] = info.modification_date.isoformat()
     except Exception as e:
         metadata['error'] = str(e)
@@ -110,16 +102,14 @@ def extract_docx_meta(filepath):
         if props.last_modified_by:
             metadata['last_modified_by'] = props.last_modified_by
         if props.created:
-            # docx devuelve un objeto datetime, lo convertimos a ISO
             metadata['timestamp_created'] = props.created.isoformat()
         if props.modified:
-            # docx devuelve un objeto datetime, lo convertimos a ISO
             metadata['timestamp_modified'] = props.modified.isoformat()
     except Exception as e:
         metadata['error'] = str(e)
     return metadata
 
-# --- Función Principal
+# --- Funcion Principal
 
 def main():
     parser = argparse.ArgumentParser(description='Análisis de Metadatos y Verificación DFIR')
@@ -145,16 +135,13 @@ def main():
             log_event("critical", "No se encontro manifest.csv. No se puede continuar.", {"path": str(manifest_path)})
             sys.exit(1)
 
-        # FIX: Lectura robusta del manifiesto de PowerShell
-        # 1. Usar 'utf-8-sig' para manejar el Byte Order Mark (BOM).
-        # 2. Limpiar los fieldnames de comillas dobles y espacios.
         with open(manifest_path, 'r', encoding='utf-8-sig') as f:
             reader = csv.DictReader(f)
             
             if reader.fieldnames:
                 original_fieldnames = reader.fieldnames
                 
-                # Lista de fieldnames limpios
+                # Lista de fieldnames 
                 cleaned_fieldnames = [name.strip().strip('"').strip() for name in original_fieldnames]
                 
                 # Procesar las filas y normalizar las claves
@@ -183,7 +170,7 @@ def main():
             filename = row.get('FileName')
             expected_hash = row.get('SHA256Hash')
             
-            # --- Lógica de Análisis ---
+            # Lógica de Análisis
             
             filepath = case_path / filename
             if not filepath.exists():
@@ -191,7 +178,7 @@ def main():
                 continue   
 
 
-            # 1. Verificar Integridad
+            # Verificar Integridad
             is_valid, found_hash = verify_hash(filepath, expected_hash)
             log_extra = {"file": filename, "expected_hash": expected_hash, "found_hash": found_hash}
             
@@ -200,7 +187,7 @@ def main():
             else:
                 log_event("warning", "¡FALLA DE INTEGRIDAD DE HASH!", log_extra)
 
-            # 2. Extraer Metadatos
+            # Extraer Metadatos
             file_meta = {"filename": filename, "hash_verified": is_valid}
             ext = filepath.suffix.lower()
 
@@ -217,7 +204,7 @@ def main():
             
             findings.append(file_meta)
 
-        # 3. Guardar Hallazgos
+        # Guardar Hallazgos
         with open(findings_path, 'w', encoding='utf-8') as f:
             json.dump(findings, f, indent=4)
         

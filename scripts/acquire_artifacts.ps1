@@ -1,9 +1,5 @@
 # -----------------------------------------------------------------------------
 # Tarea 1: Adquisición Simulada de Artefactos
-# Este script de PowerShell es llamado por Python para:
-# 1. Copiar archivos específicos (.log, .jpg, .pdf, .docx) de una fuente.
-# 2. Calcular el hash SHA256 de los archivos copiados (en el destino).
-# 3. Exportar un 'manifest.csv' con los nombres y hashes.
 # -----------------------------------------------------------------------------
 
 param (
@@ -22,7 +18,6 @@ try {
     Write-Host "Fuente: $SourcePath"
     Write-Host "Destino: $DestinationPath"
 
-    # Asegurar que el directorio de destino exista
     if (-not (Test-Path $DestinationPath)) {
         New-Item -ItemType Directory -Path $DestinationPath -Force | Out-Null
     }

@@ -7,7 +7,7 @@ from pathlib import Path
 import logging
 import sys
 
-# --- Configuración del Logger ---
+# --- Configuración del Logger
 log = logging.getLogger('dfir_timeline')
 log.setLevel(logging.INFO)
 
@@ -28,7 +28,7 @@ def log_event(level, message, extra_data=None):
     
     log.handlers[0].stream.write(json.dumps(log_record, ensure_ascii=False) + '\n')
 
-# --- Funciones de Utilidad ---
+# --- Funciones de Utilidad
 
 def normalize_to_utc(ts_string):
     """Convierte cualquier string de fecha a objeto datetime en UTC."""
@@ -95,7 +95,7 @@ def build_timeline(records):
         for ts_key, ts_value in ts_entries:
             timeline.append({
                 "timestamp_utc": ts_value,
-                "timestamp_source": ts_key, # Ej: timestamp_created
+                "timestamp_source": ts_key,
                 "event_type": "Metadata Artifact",
                 "details": f"Metadato extraído de {filename}",
                 "source_file": filename
@@ -123,7 +123,7 @@ def save_csv(timeline, output_file):
             row_copy["timestamp_utc"] = row["timestamp_utc"].isoformat()
             writer.writerow(row_copy)
 
-# --- MAIN ---
+# --- Funcion Principal
 
 def main():
     parser = argparse.ArgumentParser(description='Generador de Timeline DFIR')

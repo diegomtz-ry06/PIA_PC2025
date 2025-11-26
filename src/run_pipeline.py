@@ -1,11 +1,5 @@
 # -----------------------------------------------------------------------------
-# Orquestador Principal del Pipeline DFIR (Entregable 4 Híbrido)
-# Este script:
-# 1. Define un directorio de caso único.
-# 2. Llama a Tarea 1 (run_acquisition.py) para adquirir artefactos.
-# 3. Llama a Tarea 2 (analyze_metadata.py) para analizar los resultados.
-# 4. Llama a Tarea 3a (summary.py) para construir el timeline técnico.
-# 5. Llama a Tarea 3b (report_ai.py) para generar el informe ejecutivo con IA.
+# Script Orquestador Principal del Pipeline DFIR
 # -----------------------------------------------------------------------------
 
 import subprocess
@@ -17,7 +11,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-# --- Configuración del Logger ---
+# --- Configuración del Logger
 log = logging.getLogger('dfir_pipeline')
 log.setLevel(logging.INFO)
 
@@ -55,6 +49,8 @@ def run_task(command_list, task_name):
         log_event("critical", f"Error crítico en {task_name}.", {"exception": str(e)})
         return False
 
+# --- Funcion Principal
+
 def main():
     parser = argparse.ArgumentParser(description='Pipeline DFIR Completo (Entregable 4)')
     parser.add_argument('--source', required=True, help='Directorio fuente de datos simulados.')
@@ -76,17 +72,17 @@ def main():
     try:
         log_event("info", "Iniciando Pipeline DFIR v1.0")
 
-        # --- 1. ADQUISICIÓN ---
+        # --- 1. ADQUISICIÓN
         script_acq = src_dir / "acquisition" / "run_acquisition.py"
         if not run_task([python_exe, str(script_acq), "--source", args.source, "--destination", str(evidence_dir)], "Tarea 1: Adquisición"):
             sys.exit(1)
 
-        # --- 2. ANÁLISIS ---
+        # --- 2. ANÁLISIS
         script_anl = src_dir / "analysis" / "analyze_metadata.py"
         if not run_task([python_exe, str(script_anl), "--case_dir", str(evidence_dir)], "Tarea 2: Análisis"):
             sys.exit(1)
 
-        # --- 3. TIMELINE ---
+        # --- 3. TIMELINE
         script_time = src_dir / "timeline" / "timeline.py"
 
         if script_time.exists():
@@ -95,7 +91,7 @@ def main():
         else:
             log_event("warning", "Script de timeline no encontrado, saltando paso.")
 
-        # --- 4. REPORTE IA ---
+        # --- 4. REPORTE IA
         script_rep = src_dir / "reporting" / "report_ai.py"
         if script_rep.exists():
             if not run_task([python_exe, str(script_rep), "--case_dir", str(evidence_dir)], "Tarea 3b: Reporte IA"):

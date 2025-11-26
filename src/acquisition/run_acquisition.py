@@ -1,10 +1,5 @@
 # -----------------------------------------------------------------------------
 # Tarea 1: Orquestador de Adquisición
-# Este script de Python:
-# 1. Usa argparse para recibir la ruta fuente y destino.
-# 2. Configura un logger para escribir en formato JSON Lines (.jsonl).
-# 3. Llama al script 'acquire_artifacts.ps1' usando subprocess.
-# 4. Registra la salida (stdout/stderr) de PowerShell en el log.
 # -----------------------------------------------------------------------------
 
 import subprocess
@@ -43,7 +38,7 @@ def log_event(level, message, extra_data=None):
     # Escribe el registro JSON en una línea
     log.handlers[0].stream.write(json.dumps(log_record, ensure_ascii=False) + '\n')
 
-# -----------------------------------------------------------------------------
+# --- Funcion Principal
 
 def main():
     parser = argparse.ArgumentParser(description='Orquestador de Adquisición DFIR')
@@ -69,7 +64,7 @@ def main():
             if p.name.lower() == "datasentinel":
                 repo_dir = p
                 break
-        # fallback: dos niveles arriba desde src si no se encuentra
+        # fallback de dos niveles arriba desde src si no se encuentra
         if repo_dir is None:
             repo_dir = file_path.parents[2] if len(file_path.parents) > 2 else file_path.parent
 
@@ -93,14 +88,14 @@ def main():
 
         log_event("info", "Ejecutando script PowerShell...", {"command": " ".join(command)})
 
-        # --- Ejecutar el script
+        # Ejecutar el script
         result = subprocess.run(command, capture_output=True, text=True, encoding='utf-8', shell=True) 
 
          # Registrar stdout/stderr
         stdout_text = (result.stdout or "").strip()
         stderr_text = (result.stderr or "").strip()
 
-        # --- Registrar Resultados
+        # Registrar Resultados
         if result.returncode == 0:
             log_event("info", "Script de PowerShell completado exitosamente.", {"stdout": stdout_text})
             print(f"Adquisicion completada. Verifique {log_path} y {manifest_path}")

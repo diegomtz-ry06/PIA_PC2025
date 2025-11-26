@@ -7,21 +7,21 @@ from datetime import datetime, timezone
 from pathlib import Path
 import csv
 
-# --- Cargar variables de entorno ---
+# --- Cargar variables de entorno
 try:
     from dotenv import load_dotenv
     load_dotenv()
 except ImportError:
     pass
 
-# --- Importar OpenAI ---
+# --- Importar OpenAI
 try:
     from openai import OpenAI
     OPENAI_AVAILABLE = True
 except ImportError:
     OPENAI_AVAILABLE = False
 
-# --- Configuración del Logger ---
+# --- Configuración del Logger
 log = logging.getLogger('dfir_reporting')
 log.setLevel(logging.INFO)
 
@@ -48,10 +48,11 @@ def analyze_data_for_prompt(timeline_path, metadata_path):
     """
     summary_lines = []
 
-    # 1. Análisis de Integridad y Archivos (metadata_findings.json)
+    # Análisis de Integridad y Detalles de Archivos (metadata_findings.json)
     files_analyzed = []
     integrity_failures = []
     authors_found = set()
+    detailed_artifacts = [] # Lista para enviar detalles específicos a la IA
     
     if metadata_path.exists():
         try:
@@ -66,28 +67,42 @@ def analyze_data_for_prompt(timeline_path, metadata_path):
                 if item.get('hash_verified') is False:
                     integrity_failures.append(fname)
                 
-                # Extraer autores si existen
+                # Extraer metadatos interesantes para el reporte
                 meta = item.get('metadata', {})
+                desc_parts = []
+                
                 if 'author' in meta:
                     authors_found.add(meta['author'])
+                    desc_parts.append(f"Autor: {meta['author']}")
+                if 'camera_model' in meta:
+                    desc_parts.append(f"Cámara: {meta['camera_model']}")
+                if 'gps_latitude' in meta:
+                    desc_parts.append("Ubicación GPS detectada")
                 
-            summary_lines.append(f"--- ESTADÍSTICAS DE EVIDENCIA ---")
-            summary_lines.append(f"Total de archivos analizados: {len(files_analyzed)}")
-            summary_lines.append(f"Archivos con Falla de Integridad (Hash Mismatch): {len(integrity_failures)}")
+                if desc_parts or item.get('hash_verified') is False:
+                    status = "CORRUPTO" if item.get('hash_verified') is False else "OK"
+                    details = ", ".join(desc_parts) if desc_parts else "Sin metadatos extra"
+                    detailed_artifacts.append(f"- {fname} [{status}]: {details}")
+
+            # Construir el bloque de texto para la IA
+            summary_lines.append("--- ESTADÍSTICAS Y EVIDENCIA ---")
+            summary_lines.append(f"Total de archivos: {len(files_analyzed)}")
+            summary_lines.append(f"Archivos con Hash FALLIDO: {len(integrity_failures)}")
+            
             if integrity_failures:
-                summary_lines.append(f"⚠️ ALERTA: Los siguientes archivos presentan corrupción o modificación: {', '.join(integrity_failures)}")
-            else:
-                summary_lines.append(f"✅ Integridad: Todos los hashes verificados correctamente.")
+                summary_lines.append(f"⚠️ ALERTA CRÍTICA: Se detectó manipulación en: {', '.join(integrity_failures)}")
             
             if authors_found:
-                summary_lines.append(f"Autores/Usuarios detectados en metadatos: {', '.join(authors_found)}")
-                
-            summary_lines.append(f"Lista de archivos relevantes: {', '.join(files_analyzed[:10])}...") # Listar primeros 10
+                summary_lines.append(f"Autores identificados: {', '.join(authors_found)}")
+
+            if detailed_artifacts:
+                summary_lines.append("\nDetalle de Artefactos Relevantes:")
+                summary_lines.extend(detailed_artifacts[:15]) # Limitamos a 15 para no saturar el prompt
 
         except Exception as e:
             log_event("error", "Error leyendo metadata findings", {"error": str(e)})
 
-    # 2. Análisis Temporal (timeline.csv)
+    # Análisis Temporal (timeline.csv)
     if timeline_path.exists():
         try:
             with open(timeline_path, 'r', encoding='utf-8') as f:
@@ -98,31 +113,33 @@ def analyze_data_for_prompt(timeline_path, metadata_path):
                     start = events[0].get('timestamp_utc', 'N/A')
                     end = events[-1].get('timestamp_utc', 'N/A')
                     summary_lines.append(f"\n--- ACTIVIDAD TEMPORAL ---")
-                    summary_lines.append(f"Rango de actividad: Desde {start} hasta {end}")
-                    summary_lines.append(f"Total de eventos cronológicos: {len(events)}")
-                    summary_lines.append(f"Primer evento registrado: {events[0].get('details', '')} en {start}")
-                    summary_lines.append(f"Último evento registrado: {events[-1].get('details', '')} en {end}")
+                    summary_lines.append(f"Rango de actividad: {start} a {end}")
+                    summary_lines.append(f"Eventos registrados: {len(events)}")
+                    # Enviar los primeros y últimos eventos para contexto
+                    summary_lines.append("Primeros eventos:")
+                    for e in events[:3]:
+                        summary_lines.append(f" - {e.get('timestamp_utc')}: {e.get('event_type')} en {e.get('source_file')}")
         except Exception as e:
             log_event("error", "Error leyendo timeline", {"error": str(e)})
 
     return "\n".join(summary_lines)
 
 def load_prompt_template(base_dir):
-    """Carga el prompt desde prompts/prompt_v1.json de forma robusta."""
-    # Intentar varias rutas para encontrar el prompt
+    """Carga el prompt desde prompts/prompt_v1.json."""
+    # Intentar rutas relativas comunes
     possible_paths = [
         base_dir / "prompts" / "prompt_v1.json",
         base_dir.parent / "prompts" / "prompt_v1.json",
         Path("prompts/prompt_v1.json").resolve()
     ]
     
-    for path in possible_paths:
-        if path.exists():
-            with open(path, 'r', encoding='utf-8') as f:
+    for p in possible_paths:
+        if p.exists():
+            with open(p, 'r', encoding='utf-8') as f:
                 data = json.load(f)
             return data.get("template", "")
             
-    raise FileNotFoundError("No se encontró prompt_v1.json en ninguna ruta esperada.")
+    raise FileNotFoundError(f"No se encontró prompt_v1.json.")
 
 def call_ai_api(prompt_text):
     """Llamada a la API de IA."""
@@ -134,23 +151,24 @@ def call_ai_api(prompt_text):
             response = client.chat.completions.create(
                 model="gpt-3.5-turbo",
                 messages=[
-                    {"role": "system", "content": "Eres un experto forense digital."},
+                    {"role": "system", "content": "Eres un experto analista forense digital."},
                     {"role": "user", "content": prompt_text}
                 ],
-                max_tokens=1000, # Aumentamos tokens para reporte más largo
-                temperature=0.4  # Menor temperatura para ser más preciso
+                max_tokens=1000,
+                temperature=0.4
             )
             return response.choices[0].message.content
         except Exception as e:
             log_event("error", "Fallo OpenAI", {"error": str(e)})
-            return f"# Error de Generación\n\nNo se pudo conectar con la IA: {str(e)}"
+            return f"# Error\nNo se pudo conectar con la IA: {str(e)}"
 
     return (
-        "# 📄 Informe Forense (Simulado)\n\n"
-        "**Nota:** Sin conexión a OpenAI. Mostrando datos crudos.\n\n"
-        "## Resumen de Datos\n"
-        f"```text\n{prompt_text}\n```"
+        "# Reporte Simulado\n"
+        "**Nota:** No se detectó API Key. Mostrando datos crudos enviados al prompt:\n\n"
+        "```text\n" + prompt_text + "\n```"
     )
+
+# --- Funcion Principal
 
 def main():
     parser = argparse.ArgumentParser(description='Generador de Reportes con IA')
@@ -158,43 +176,40 @@ def main():
     args = parser.parse_args()
 
     case_path = Path(args.case_dir).resolve()
-    
-    # Archivos de entrada
     timeline_path = case_path / 'timeline.csv'
     metadata_path = case_path / 'metadata_findings.json'
     
-    # Archivos de salida
     output_path = case_path / 'executive_summary.md'
     log_path = case_path / 'reporting_log.jsonl'
 
-    # Configurar Logger
     fh = logging.FileHandler(log_path, encoding='utf-8')
     log.addHandler(fh)
 
     try:
         log_event("info", "Iniciando generación de reporte Profesional.")
-
         base_dir = Path(__file__).resolve().parents[2] 
         
         # 1. Cargar Template
         template = load_prompt_template(base_dir)
 
-        # 2. Generar datos enriquecidos (Metadata + Timeline)
+        # 2. Generar datos
         rich_data = analyze_data_for_prompt(timeline_path, metadata_path)
-        log_event("info", "Datos recolectados para el prompt.", {"data_length": len(rich_data)})
-
-        # 3. Construir Prompt final
+        
+        if not rich_data:
+            log_event("warning", "No se extrajeron datos para el reporte.")
+        
+        # 3. Construir Prompt
         final_prompt = template.replace("{datos_resumidos}", rich_data)
 
         # 4. Consultar IA
-        log_event("info", "Consultando IA...")
+        log_event("info", "Consultando IA...", {"prompt_len": len(final_prompt)})
         report_content = call_ai_api(final_prompt)
 
         # 5. Guardar
         with open(output_path, 'w', encoding='utf-8') as f:
             f.write(report_content)
         
-        log_event("info", "Reporte generado exitosamente.", {"file": str(output_path)})
+        log_event("info", "Reporte generado.", {"file": str(output_path)})
         print(f"Reporte Profesional generado en: {output_path}")
 
     except Exception as e:
