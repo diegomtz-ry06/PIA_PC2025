@@ -2,35 +2,45 @@
 
 ---
 
-## **Introducción**
-
-En el marco de la presente investigación forense digital, se han analizado un total de 5 archivos en busca de evidencia relevante. El objetivo principal ha sido identificar posibles autores y determinar la actividad temporal asociada a dichos archivos.
-
----
-
 ## **Estadísticas y Evidencia**
 
-- **Total de archivos:** 5
-- **Archivos con Hash FALLIDO:** ❌
-- **Autores identificados:** 
-  - Daniel Diaz Viruega
-  - DIEGO FRANCISCO MARTINEZ REYES
+- Total de archivos: 5
+- Archivos con Hash FALLIDO: 1
 
-### Detalle de Artefactos Relevantes:
-| Nombre de Archivo | Estado Hash | Detalles |
-| --- | --- | --- |
-| carniceria.jpg | ✅ | Cámara: SM-G970F, Ubicación GPS detectada |
-| DFMR_MS_CHALLENGE_Evaluación del módulo.docx | ✅ | Autor: DIEGO FRANCISCO MARTINEZ REYES |
-| Portada general.docx | ✅ | Autor: Daniel Diaz Viruega |
+### **Integridad de Archivos**
+| Archivo                        | Integridad |
+|--------------------------------|------------|
+| carniceria.jpg                 | ✅         |
+| DFMR_MS_CHALLENGE_Evaluación del módulo.docx | ✅ |
+| hi.log                         | ❌         |
+| Portada general.docx           | ✅         |
+
+### **Autores Identificados**
+- Daniel Diaz Viruega
+- DIEGO FRANCISCO MARTINEZ REYES
+
+### **Detalle de Artefactos Relevantes**
+1. **carniceria.jpg**
+   - Cámara: SM-G970F
+   - Ubicación GPS detectada
+
+2. **DFMR_MS_CHALLENGE_Evaluación del módulo.docx**
+   - Autor: DIEGO FRANCISCO MARTINEZ REYES
+
+3. **hi.log**
+   - Sin metadatos extra
+
+4. **Portada general.docx**
+   - Autor: Daniel Diaz Viruega
 
 ---
 
 ## **Actividad Temporal**
 
-- **Rango de actividad:** 2024-09-01T22:55:00+00:00 a 2025-11-25T16:14:31+00:00
-- **Eventos registrados:** 6
+- Rango de actividad: 2024-09-01T22:55:00+00:00 a 2025-11-26T16:14:31+00:00
+- Eventos registrados: 6
 
-### Primeros eventos:
+### **Línea de Tiempo**
 1. 2024-09-01T22:55:00+00:00: Metadata Artifact en Portada general.docx
 2. 2025-09-11T14:46:00+00:00: Metadata Artifact en DFMR_MS_CHALLENGE_Evaluación del módulo.docx
 3. 2025-09-11T22:11:00+00:00: Metadata Artifact en DFMR_MS_CHALLENGE_Evaluación del módulo.docx
@@ -39,10 +49,8 @@ En el marco de la presente investigación forense digital, se han analizado un t
 
 ## **Conclusiones**
 
-Tras el análisis detallado de los archivos y la actividad temporal registrada, se recomienda llevar a cabo una investigación más exhaustiva sobre la relación entre los autores identificados y los documentos analizados. Asimismo, se sugiere profundizar en la revisión de los metadatos para obtener más información relevante que pueda arrojar luz sobre el caso en cuestión.
+Tras analizar los datos técnicos proporcionados, se ha identificado una manipulación en el archivo **hi.log** y se han asociado autores específicos a ciertos archivos. Se recomienda realizar una investigación más detallada sobre la actividad registrada entre las fechas mencionadas para determinar posibles acciones maliciosas o violaciones de seguridad. Es crucial tomar medidas inmediatas para garantizar la integridad y seguridad de los datos involucrados.
 
 ---
 
-Este informe se presenta como un resumen ejecutivo de los hallazgos obtenidos en la investigación forense digital realizada. Para un análisis más detallado y completo, se recomienda continuar con la investigación y el análisis forense correspondiente.
-
----
+Este informe resume los hallazgos clave encontrados en el análisis forense digital realizado. Se recomienda seguir investigando y tomando medidas preventivas para mitigar posibles riesgos.

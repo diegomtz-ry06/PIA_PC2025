@@ -2,3 +2,7 @@
 {"timestamp": "2025-11-26T05:08:26.561068+00:00", "level": "INFO", "module": "timeline", "message": "Metadatos cargados: 5 registros."}
 {"timestamp": "2025-11-26T05:08:26.561616+00:00", "level": "INFO", "module": "timeline", "message": "Eventos procesados y ordenados: 6"}
 {"timestamp": "2025-11-26T05:08:26.562577+00:00", "level": "INFO", "module": "timeline", "message": "Timeline guardado exitosamente.", "output": "C:\\Users\\diego\\OneDrive\\Documentos\\GitHub\\DATASENTINEL\\examples\\caso_005\\evidence\\timeline.csv"}
+{"timestamp": "2025-11-26T07:32:40.489895+00:00", "level": "INFO", "module": "timeline", "message": "Iniciando construcción de Timeline.", "input": "C:\\Users\\diego\\OneDrive\\Documentos\\GitHub\\DATASENTINEL\\examples\\caso_005\\evidence\\metadata_findings.json"}
+{"timestamp": "2025-11-26T07:32:40.490304+00:00", "level": "INFO", "module": "timeline", "message": "Metadatos cargados: 5 registros."}
+{"timestamp": "2025-11-26T07:32:40.490755+00:00", "level": "INFO", "module": "timeline", "message": "Eventos procesados y ordenados: 6"}
+{"timestamp": "2025-11-26T07:32:40.491861+00:00", "level": "INFO", "module": "timeline", "message": "Timeline guardado exitosamente.", "output": "C:\\Users\\diego\\OneDrive\\Documentos\\GitHub\\DATASENTINEL\\examples\\caso_005\\evidence\\timeline.csv"}

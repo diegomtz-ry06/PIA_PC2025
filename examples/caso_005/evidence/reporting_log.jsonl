@@ -1,3 +1,6 @@
 {"timestamp": "2025-11-26T05:08:27.935881+00:00", "level": "INFO", "module": "reporting", "message": "Iniciando generación de reporte Profesional."}
 {"timestamp": "2025-11-26T05:08:27.938107+00:00", "level": "INFO", "module": "reporting", "message": "Consultando IA...", "prompt_len": 1508}
 {"timestamp": "2025-11-26T05:08:33.312188+00:00", "level": "INFO", "module": "reporting", "message": "Reporte generado.", "file": "C:\\Users\\diego\\OneDrive\\Documentos\\GitHub\\DATASENTINEL\\examples\\caso_005\\evidence\\executive_summary.md"}
+{"timestamp": "2025-11-26T07:32:54.863166+00:00", "level": "INFO", "module": "reporting", "message": "Iniciando generación de reporte Profesional."}
+{"timestamp": "2025-11-26T07:32:54.879210+00:00", "level": "INFO", "module": "reporting", "message": "Consultando IA...", "prompt_len": 1603}
+{"timestamp": "2025-11-26T07:33:01.325690+00:00", "level": "INFO", "module": "reporting", "message": "Reporte generado.", "file": "C:\\Users\\diego\\OneDrive\\Documentos\\GitHub\\DATASENTINEL\\examples\\caso_005\\evidence\\executive_summary.md"}

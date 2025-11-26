@@ -29,7 +29,7 @@
     },
     {
         "filename": "hi.log",
-        "hash_verified": true,
+        "hash_verified": false,
         "metadata": {
             "type": "log_file",
             "note": "An\u00e1lisis de contenido se realizar\u00e1 en Tarea 3."
