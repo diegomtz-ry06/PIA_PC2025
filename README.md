@@ -11,7 +11,8 @@ El proyecto simulará la **adquisición** de artefactos digitales de un sistema 
 
 <!--**Fase Actual:** 2do Entregable - MVP Funcional Parcial (Tarea 1 Completada). -->
 <!--**Fase Actual:** 3er Entregable - Integración Parcial y Plan de IA (Tareas 1 y 2 integradas). -->
-**Fase Actual:** 4to Entregable - Proyecto Casi Completo (Flujo completo funcional con IA integrada).
+<!--**Fase Actual:** 4to Entregable - Proyecto Casi Completo (Flujo completo funcional con IA integrada).-->
+**Fase Actual:** Todos los entregables completos - Proyecto Completo y Funcional.
 
 ---
 
@@ -73,6 +74,7 @@ El proyecto simulará la **adquisición** de artefactos digitales de un sistema 
 │ │ └── report_ai.py
 │ └── run_pipeline.py 
 ├── .gitignore
+├── requirements.txt
 └── README.md # Este archivo
 ```
 
@@ -90,4 +92,4 @@ Este proyecto se desarrollará exclusivamente con datos sintéticos o simulados.
 * **2do Entregable:** [MVP Funcional](/docs/entregable_2.md)
 * **3er Entregable:** [Integración Parcial y Plan de IA](/docs/entregable_3.md)
 * **4to Entregable:** [Proyecto Casi Completo](/docs/entregable_4.md)
-* **Entrega Final:** [Reporte Final (TBD)](/docs/reporte_final.md)
+* **Entrega Final:** [Reporte Final](/docs/reporte_final.md)
