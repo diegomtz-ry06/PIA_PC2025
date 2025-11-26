@@ -11,7 +11,23 @@ El proyecto simulará la **adquisición** de artefactos digitales de un sistema 
 
 <!--**Fase Actual:** 2do Entregable - MVP Funcional Parcial (Tarea 1 Completada). -->
 <!--**Fase Actual:** 3er Entregable - Integración Parcial y Plan de IA (Tareas 1 y 2 integradas). -->
-**Fase Actual:** 4to Entregable - Integracion de las 3 tareas y uso de la IA.
+**Fase Actual:** 4to Entregable - Proyecto Casi Completo (Flujo completo funcional con IA integrada).
+
+---
+
+## ⚙️ Requisitos e Instalación
+
+1.  **Python 3.8+** y **PowerShell 5+**.
+2.  Instalar dependencias:
+    ```bash
+    pip install python-dotenv openai python-dateutil exifread PyPDF2 python-docx
+    ```
+3.  **Configuración de IA (Opcional pero recomendada):**
+    * Crea un archivo llamado `.env` en la carpeta raíz.
+    * Agrega tu clave de API de OpenAI: `OPENAI_API_KEY=sk-proj-...`
+    * *Nota:* Si no configuras esto, el sistema generará un reporte simulado sin usar créditos.
+
+---
 
 ## Intergrantes y roles de equipo:
 
@@ -31,6 +47,7 @@ El proyecto simulará la **adquisición** de artefactos digitales de un sistema 
 ├── /docs/ # Documentación y entregables MD
 │ ├── entregable_2.md
 │ ├── entregable_3.md
+│ ├── entregable_4.md
 │ ├── ai_plan.md
 │ └── ...
 ├── /examples/ # Evidencia de ejecución, logs de salida
@@ -38,6 +55,7 @@ El proyecto simulará la **adquisición** de artefactos digitales de un sistema 
 │ └── /caso_002/
 │ ├── /caso_003/
 | ├── /caso_004/
+| ├── /caso_005/
 ├── /proposals/ # Propuesta técnica inicial
 │ └── propuesta.md
 ├── /prompts/ # Plantillas de prompts para IA
@@ -54,6 +72,7 @@ El proyecto simulará la **adquisición** de artefactos digitales de un sistema 
 │ ├── /reporting/ # Tarea 3b
 │ │ └── report_ai.py
 │ └── run_pipeline.py 
+├── .gitignore
 └── README.md # Este archivo
 ```
 
