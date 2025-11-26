@@ -52,11 +52,11 @@ El proyecto simulará la **adquisición** de artefactos digitales de un sistema 
 │ ├── ai_plan.md
 │ └── reporte_final.md
 ├── /examples/ # Evidencia de ejecución, logs de salida
-│ └── /caso_001/
-│ └── /caso_002/
+│ ├── /caso_001/
+│ ├── /caso_002/
 │ ├── /caso_003/
 | ├── /caso_004/
-| ├── /caso_005/
+| └── /caso_005/
 ├── /proposals/ # Propuesta técnica inicial
 │ └── propuesta.md
 ├── /prompts/ # Plantillas de prompts para IA
